@@ -1,130 +1,359 @@
 ---
 import { plans, planRows, wa } from '../data/site';
 import Arrow from './Arrow.astro';
-const ask = (p: (typeof plans)[number]) => wa(`Olá, brnz! Quero saber mais sobre o pacote ${p.name}.`);
+const ask = (name: string) => wa('Olá, brnz! Quero um orçamento para o pacote ' + name + '.');
 ---
-<section class="plans wrap" id="pacotes" aria-labelledby="pacotes-title">
-  <table class="table" data-reveal>
-    <caption class="sr-only">Pacotes da brnz: o que cada um inclui</caption>
-    <thead>
-      <tr>
-        <th scope="col" class="corner"><h2 id="pacotes-title">Pacotes para começar</h2></th>
-        {plans.map((p) => (
-          <th scope="col" class:list={['head', { featured: p.featured }]}>
-            <span class="name">{p.name}</span>
-            <span class="price">{p.price}</span>
-            <span class="period">{p.period}</span>
-          </th>
-        ))}
-      </tr>
-    </thead>
-    <tbody>
-      {planRows.map((row, r) => (
-        <tr>
-          <th scope="row">{row}</th>
-          {plans.map((p) => <td class:list={{ featured: p.featured, none: p.cells[r] === 'Não incluso' }}>{p.cells[r]}</td>)}
-        </tr>
-      ))}
-      <tr class="notes-row">
-        <th scope="row">Observação</th>
-        {plans.map((p) => <td class:list={{ featured: p.featured }}>{p.note ?? '—'}</td>)}
-      </tr>
-      <tr class="cta-row">
-        <td></td>
-        {plans.map((p) => (
-          <td class:list={{ featured: p.featured }}>
-            <a class:list={['btn', { 'btn--light': p.featured }]} href={ask(p)} target="_blank" rel="noopener">Quero o {p.name} <Arrow /></a>
-          </td>
-        ))}
-      </tr>
-    </tbody>
-  </table>
 
-  <div class="stack">
-    <h2 class="stack-title">Pacotes para começar</h2>
-    <p class="swipe-hint" aria-hidden="true">Deslize para comparar <span>→</span></p>
-    <div class="cards" role="list">
-      {plans.map((p) => {
-        const included = planRows.slice(2).map((row, r) => ({ row, value: p.cells[r + 2] })).filter((x) => x.value !== 'Não incluso');
-        const missing = planRows.slice(2).filter((_, r) => p.cells[r + 2] === 'Não incluso');
-        return (
-          <article class:list={['plan', { featured: p.featured }]} role="listitem">
-            {p.featured && <p class="tag">Para ter constância</p>}
-            <h3 class="plan-name">{p.name}</h3>
-            <p class="plan-price">{p.price} <small>{p.period}</small></p>
-            <p class="plan-fit">Para {p.cells[0].charAt(0).toLowerCase() + p.cells[0].slice(1)}.</p>
-            <ul class="incl">
-              {included.map((x) => <li><span>{x.row}</span><b>{x.value}</b></li>)}
-            </ul>
-            {missing.length > 0 && <p class="miss">Não inclui: {missing.map(label => label.startsWith('BRNZ Workspace') ? 'BRNZ Workspace' : label.toLowerCase()).join(', ')}.</p>}
-            {p.note && <p class="plan-note">{p.note}</p>}
-            <a class:list={['btn', { 'btn--light': p.featured }]} href={ask(p)} target="_blank" rel="noopener">Quero o {p.name} <Arrow /></a>
-          </article>
-        );
-      })}
-    </div>
+<section id="pacotes" aria-labelledby="pacotes-title">
+  <div class="pitch">
+    <h2 id="pacotes-title">
+      Projeto único ou
+      <br />
+      produção mensal?
+    </h2>
+    <p>
+      Escolha pela frequência e pelas peças que você precisa. O Workspace está incluído nos planos
+      Presença e Completo.
+    </p>
   </div>
+  <div class="list">
+    {plans.map((p) => (
+      <details>
+        <summary>
+          <span class="name">{p.name}</span>
+          <span class="fit">
+            {p.id === 'largada'
+              ? 'Identidade e 6 modelos de post'
+              : p.id === 'presenca'
+                ? '12 posts, 4 vídeos e uma sessão de fotos'
+                : '16 posts, 8 vídeos, site e automação'}
+          </span>
+          <span class="period">{p.cells[1]}</span>
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="1.75"
+            aria-hidden="true"
+          >
+            <path d="M3 12H21M12 3V21" />
+          </svg>
+        </summary>
+        <div class="scope">
+          <dl>
+            {planRows.slice(2).map(
+              (label, i) =>
+                p.cells[i + 2] !== 'Não incluso' && (
+                  <div>
+                    <dt>{label}</dt>
+                    <dd>{p.cells[i + 2]}</dd>
+                  </div>
+                ),
+            )}
+          </dl>
+          <div class="action">
+            {p.note && <p>{p.note}</p>}
+            <a href={ask(p.name)} target="_blank" rel="noopener">
+              Orçar {p.name} <Arrow size={20} />
+            </a>
+          </div>
+        </div>
+      </details>
+    ))}
+  </div>
+  <details class="compare-plans" id="comparar">
+    <summary>
+      <span>Comparar os três planos</span>
+      <span>Fechar comparação</span>
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        fill="none"
+        stroke-width="1.8"
+        aria-hidden="true"
+      >
+        <rect x="3" y="4" width="18" height="16" rx="2" />
+        <path d="M9 4v16m6-16v16M3 10h18" />
+      </svg>
+    </summary>
+    <table>
+      <caption class="sr-only">Comparação de pacotes por entrega</caption>
+      <thead>
+        <tr>
+          {plans.map((p) => (
+            <th scope="col">{p.name}</th>
+          ))}
+        </tr>
+      </thead>
+      {planRows.slice(2).map((label, i) => (
+        <tbody>
+          <tr>
+            <th colspan="3" scope="rowgroup">
+              {label}
+            </th>
+          </tr>
+          <tr>
+            {plans.map((p) => (
+              <td>{p.cells[i + 2]}</td>
+            ))}
+          </tr>
+        </tbody>
+      ))}
+      <tfoot>
+        <tr>
+          {plans.map((p) => (
+            <td>
+              <a
+                target="_blank"
+                rel="noopener"
+                href={ask(p.name)}
+                aria-label={`Solicitar orçamento do plano ${p.name} no WhatsApp`}
+              >
+                Orçar {p.name}
+              </a>
+            </td>
+          ))}
+        </tr>
+      </tfoot>
+    </table>
+  </details>
 </section>
-
 <style>
-  .plans { padding-block: var(--section) clamp(48px, 5vw, 80px); }
-  .table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: var(--t-body); }
-  .table th, .table td { padding: 20px 20px; text-align: left; vertical-align: top; line-height: 1.3; }
-  .table .corner { width: 34%; vertical-align: bottom; padding-left: 0; }
-  .corner h2 { font-size: var(--t-head); line-height: 0.95; letter-spacing: -0.045em; max-width: 9ch; }
-  .head { padding-top: 32px; vertical-align: bottom; }
-  .name { display: block; font-size: var(--t-sub); font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
-  .price { display: block; margin-top: 14px; font-size: var(--t-sub); font-weight: 400; letter-spacing: -0.03em; line-height: 1; }
-  .period { display: block; margin-top: 6px; font-size: var(--t-small); font-weight: 500; color: var(--ink-soft); }
-  .featured .period { color: var(--on-dark-soft); }
-  .notes-row td, .notes-row th { font-size: var(--t-small); }
-  tbody th { font-weight: 500; color: var(--ink-soft); }
-  tbody tr:nth-child(odd):not(.cta-row) { background: var(--paper-2); }
-  .none { color: var(--ink-soft); }
-  .featured { background: var(--brand); color: #fff; }
-  tbody tr:nth-child(odd) .featured { background: #36429b; }
-  .featured.none { color: var(--on-dark-soft); }
-  .cta-row td { padding-block: 28px 32px; }
-  .cta-row .btn { width: 100%; justify-content: space-between; }
-
-  .stack { display: none; }
-
-  @media (max-width: 900px) {
-    .table { display: none; }
-    .stack { display: block; }
-    .stack-title { font-size: var(--t-head-sm); line-height: 0.95; }
-    .swipe-hint { margin-top: 12px; font-size: var(--t-small); color: var(--ink-soft); }
-    .swipe-hint span { display: inline-block; animation: nudge-x 1.6s ease-in-out infinite; }
-    /* Cartões lado a lado com encaixe: o próximo aparece na borda */
-    .cards {
-      display: grid; grid-auto-flow: column; grid-auto-columns: min(84%, 360px); gap: 12px;
-      margin: 24px calc(var(--margin) * -1) 0; padding: 4px var(--margin) 8px;
-      align-items: start; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--margin);
-      scrollbar-width: none;
-    }
-    .cards::-webkit-scrollbar { display: none; }
-    .plan {
-      scroll-snap-align: start; display: flex; flex-direction: column;
-      padding: 24px 20px 20px; border-radius: 24px; background: var(--paper-2);
-    }
-    .plan.featured { background: var(--brand); color: #fff; }
-    .tag { align-self: flex-start; margin-bottom: 14px; padding: 4px 10px; border-radius: 999px; background: var(--brand-pale); color: var(--navy); font-size: 0.8125rem; font-weight: 600; }
-    .plan-name { font-family: var(--font-brand); font-size: var(--t-sub); font-weight: 400; letter-spacing: 0.01em; }
-    .plan-price { margin-top: 10px; font-size: 2.25rem; font-weight: 600; letter-spacing: -0.035em; line-height: 1; }
-    .plan-price small { font-size: var(--t-small); font-weight: 500; letter-spacing: 0; color: var(--ink-soft); }
-    .featured .plan-price small { color: var(--on-dark-soft); }
-    .plan-fit { margin-top: 10px; font-size: var(--t-small); color: var(--ink-soft); }
-    .featured .plan-fit { color: var(--on-dark-soft); }
-    .incl { display: grid; margin: 18px 0 14px; }
-    .incl li { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; font-size: var(--t-small); box-shadow: inset 0 -1px 0 rgba(174, 184, 255, 0.12); } /* taste-skill-ignore: divisória leve entre itens de lista em cartão de preço */
-    .incl span { color: var(--ink-soft); }
-    .featured .incl span { color: var(--on-dark-soft); }
-    .incl b { font-weight: 600; text-align: right; }
-    .miss { font-size: 0.8125rem; color: var(--ink-soft); }
-    .featured .miss { color: var(--on-dark-soft); }
-    .plan-note { margin-top: 8px; font-size: 0.8125rem; }
-    .plan > :nth-last-child(2) { margin-bottom: 20px; }
-    .plan .btn { width: 100%; justify-content: space-between; border-radius: 999px; }
+  section {
+    padding: var(--section) 5vw;
   }
-  @keyframes nudge-x { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(4px); } }
+  .pitch {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 4vw;
+  }
+  h2 {
+    font-size: clamp(36px, 5.7vw, 112px);
+    line-height: 0.98;
+  }
+  .pitch p {
+    max-width: 32ch;
+    color: var(--ink-soft);
+  }
+  .list {
+    border-top: 1px solid #ffffff42;
+  }
+  .list details {
+    border-bottom: 1px solid #ffffff42;
+  }
+  summary {
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .list summary {
+    display: grid;
+    grid-template-columns: 30fr 40fr 20fr 30px;
+    gap: 12px;
+    align-items: center;
+    padding: clamp(24px, 3vw, 60px) 0;
+  }
+  .name {
+    font-size: clamp(32px, 3.8vw, 90px);
+    font-weight: 540;
+    line-height: 1;
+    letter-spacing: -0.05em;
+  }
+  .period {
+    color: #b7c3ff;
+  }
+  summary:hover,
+  .list [open] summary {
+    color: var(--brand-pale);
+  }
+  summary svg {
+    transition: transform 0.36s var(--ease-out);
+  }
+  [open] summary svg {
+    transform: rotate(45deg);
+  }
+  .scope {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 6vw;
+    padding: 0 0 42px;
+    animation: fade-up 0.4s var(--ease-out);
+  }
+  dl div {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 12px;
+    padding: 11px 0;
+    border-top: 1px solid #ffffff24;
+  }
+  dt,
+  .action p {
+    color: #bcc5eb;
+  }
+  .action p {
+    margin-bottom: 24px;
+  }
+  .action a {
+    display: inline-flex;
+    align-items: center;
+    gap: 15px;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 13px 22px;
+    border-radius: 32px;
+    text-decoration: none;
+    font-weight: 570;
+  }
+  .action a:hover {
+    background: #c4d1ff;
+  }
+  .compare-plans summary {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+    width: fit-content;
+    padding: 16px 26px;
+    min-height: 54px;
+    margin: 32px auto 0;
+    background: #dbe2ff;
+    color: #111b51;
+    font-size: clamp(16px, 1.35vw, 24px);
+    font-weight: 600;
+    border-radius: 50px;
+    transition:
+      background 0.28s,
+      transform 0.28s;
+  }
+  .compare-plans summary:hover {
+    background: white;
+    transform: translateY(-2px);
+  }
+  .compare-plans {
+    scroll-margin-top: 26px;
+  }
+  .compare-plans[open] summary {
+    margin-bottom: 26px;
+  }
+  .compare-plans[open] summary svg {
+    transform: none;
+  }
+  tfoot a {
+    display: block;
+    text-decoration: none;
+    color: #10183b;
+    background: #cad6ff;
+    font-weight: 580;
+    border-radius: 32px;
+    line-height: 1.3;
+    padding: 14px 4px;
+  }
+  tfoot a:hover {
+    background: white;
+  }
+  @media (max-width: 540px) {
+    tfoot a {
+      font-size: 14px;
+      padding: 11px 9px;
+    }
+  }
+  tbody tr:nth-child(2) td + td {
+    border-left: 1px solid #ffffff18;
+  }
+  tbody:last-of-type td:not(:first-child) {
+    color: #b8ccff;
+    font-weight: bold;
+  }
+  .list .period {
+    justify-self: end;
+    padding-right: 2vw;
+  }
+  .list summary svg {
+    justify-self: end;
+  }
+  .list details[open] .name {
+    color: #aabbff;
+  }
+  .list summary:hover .name {
+    translate: 5px;
+  }
+  .list .name {
+    transition: translate 0.32s var(--ease-out);
+  }
+  .list .fit {
+    color: #c2c7db;
+  }
+  .action a:focus-visible {
+    outline-offset: 3px;
+  }
+  .compare-plans[open] summary span:first-child,
+  .compare-plans:not([open]) summary span:nth-child(2) {
+    display: none;
+  }
+  table {
+    width: 100%;
+    table-layout: fixed;
+    text-align: center;
+    border-collapse: collapse;
+  }
+  th,
+  td {
+    padding: 14px 5px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  thead th {
+    position: sticky;
+    top: 0;
+    background: #2f3b90;
+    z-index: 1;
+  }
+  tbody th {
+    background: #161c3e;
+    color: #c9d2ff;
+  }
+  @media (max-width: 760px) {
+    .pitch {
+      display: grid;
+      margin-bottom: 32px;
+    }
+    .pitch p {
+      max-width: 38ch;
+    }
+    h2 {
+      font-size: 10vw;
+    }
+    .list summary {
+      grid-template-columns: 1fr auto 22px;
+    }
+    .fit {
+      grid-row: 2;
+      grid-column: 1/-1;
+      color: #bfc7e4;
+      font-size: 16px;
+    }
+    .period {
+      font-size: 15px;
+    }
+    .scope {
+      display: block;
+      font-size: 16px;
+    }
+    .action {
+      margin-top: 24px;
+    }
+    table {
+      font-size: clamp(13px, 3.65vw, 17px);
+    }
+    .compare-plans summary {
+      font-size: 16px;
+    }
+  }
 </style>

@@ -1,6 +1,6 @@
 import type Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
-import './pointer-flow';
+
 import { reducedMotion as reduced } from './motion-preference';
 import { setSectorScroll } from './sectors';
 

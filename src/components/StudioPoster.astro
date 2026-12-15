@@ -1,0 +1,149 @@
+---
+import { Image } from 'astro:assets';
+import { team } from '../data/site';
+import BrnzLogo from './BrnzLogo.astro';
+---
+
+<div class="poster" aria-hidden="true">
+  <div class="field">
+    {team.map((person, i) => (
+      <Image
+        src={person.photo}
+        loading="lazy"
+        width={350}
+        height={350}
+        quality={85}
+        alt=""
+        style={`--i:${i}`}
+      />
+    ))}
+  </div>
+  <div class="arthead">
+    <BrnzLogo />
+    <span>Estúdio criativo</span>
+  </div>
+  <span class="headline">
+    Quem faz
+    <br />a BRNZ.
+  </span>
+</div>
+<style>
+  .poster {
+    position: relative;
+    isolation: isolate;
+    container-type: size;
+    overflow: hidden;
+    background: #223edd;
+    color: white;
+    width: 100%;
+    height: 100%;
+    --timing: 0.72s cubic-bezier(0.2, 0.8, 0.22, 1);
+  }
+  .field {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 1px;
+    transition: inset var(--timing);
+  }
+  img {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    min-width: 0;
+    object-fit: cover;
+    object-position: center 36%;
+    filter: grayscale(1) contrast(1.1);
+  }
+  .poster:after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(170deg, #03083c9c, transparent 42%, #07164940 52%, #06189c 107%);
+    pointer-events: none;
+  }
+  .arthead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: absolute;
+    z-index: 1;
+    inset: 5cqw 6cqw auto;
+    font-size: 3.4cqw;
+    line-height: 1.1;
+    font-weight: 500;
+  }
+  .arthead :global(svg) {
+    width: 20cqw;
+  }
+  .headline {
+    position: absolute;
+    bottom: 6cqw;
+    left: 5cqw;
+    font-size: 17cqw;
+    line-height: 0.87;
+    font-weight: 570;
+    letter-spacing: -0.068em;
+    z-index: 1;
+  }
+  @container (min-aspect-ratio: 3/4) and (max-aspect-ratio: 1.36) {
+    .field {
+      inset: 0 0 26%;
+      grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .arthead {
+      inset: auto 5cqw 8cqw auto;
+    }
+    .arthead :global(svg) {
+      width: 23cqw;
+    }
+    .arthead span {
+      display: none;
+    }
+    .headline {
+      font-size: 11cqw;
+      bottom: 3.5cqw;
+      left: 4cqw;
+    }
+    .poster:after {
+      display: none;
+    }
+  }
+  @container (aspect-ratio < 3/4) {
+    .field {
+      inset: 21% 0 23%;
+    }
+    .poster:after {
+      background: linear-gradient(transparent 60%, #1931da 82%);
+    }
+    .headline {
+      font-size: 19cqw;
+      bottom: 10cqw;
+    }
+    .arthead {
+      top: 10cqw;
+    }
+  }
+  @container (aspect-ratio > 1.36) {
+    .field {
+      inset: 0 0 0 48%;
+    }
+    .poster:after {
+      background: none;
+    }
+    .arthead {
+      inset: 4cqw 57% auto 4cqw;
+      font-size: 2.2cqw;
+    }
+    .arthead :global(svg) {
+      width: 12cqw;
+    }
+    .headline {
+      font-size: 9cqw;
+      left: 3.5cqw;
+      bottom: 7cqw;
+    }
+  }
+</style>

@@ -2,34 +2,91 @@
 import { whatsappUrl } from '../data/site';
 import Arrow from './Arrow.astro';
 ---
-<section class="closing wrap on-light" id="contato" aria-labelledby="contact-title">
-  <h2 id="contact-title" class="lines">
-    <span class="line"><span data-rise>Chega de contratar</span></span>
-    <span class="line"><span data-rise style="--i:1">tudo separado.</span></span>
-  </h2>
-  <div class="foot">
-    <p data-reveal style="--i:2">Conta o que sua marca precisa. A resposta vem com escopo, prazo e valor, de um time só.</p>
-    <a class="btn" href={whatsappUrl} target="_blank" rel="noopener">Chamar no WhatsApp <Arrow /></a>
+
+<section id="contato" aria-labelledby="contact-title">
+  <div aria-hidden="true" class="fabric">
+    <svg viewBox="0 0 1200 480" fill="none" preserveAspectRatio="xMidYMid slice">
+      {Array.from({ length: 62 }, (_, i) => (
+        <path
+          stroke={`hsl(${226 + i / 5} 99% ${68 + i / 3}%)`}
+          stroke-width="1.35"
+          d={`M -20 ${450 + i * 1.8} C 440 ${500 - i * 2}, 490 ${78 + i * 8}, 800 ${256 + i * 2.7} S 1090 ${510 - i * 9}, 1250 ${-50 + i * 6}`}
+        />
+      ))}
+    </svg>
   </div>
+  <h2 id="contact-title" class="lines">
+    <span class="line">
+      <span data-rise>O que você</span>
+    </span>
+    <span class="line">
+      <span data-rise style="--i:1">
+        quer lançar?
+      </span>
+    </span>
+  </h2>
+  <a class="action-primary" href={whatsappUrl} target="_blank" rel="noopener">
+    Conversar no WhatsApp <Arrow size={20} />
+  </a>
 </section>
-
 <style>
-  .closing {
-    display: flex; flex-direction: column; gap: clamp(48px, 5vw, 80px);
-    padding-block: clamp(80px, 8vw, 128px);
-    background: var(--light); color: var(--navy);
+  section {
+    padding: clamp(60px, 7vw, 138px) 5vw;
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    background: #2039c5;
   }
-  h2 { font-size: var(--t-display); line-height: 0.9; letter-spacing: -0.055em; white-space: nowrap; }
-  .foot { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: end; }
-  .foot p { grid-column: 1 / span 5; max-width: 34ch; font-size: var(--t-lead); line-height: 1.4; }
-  .foot .btn { grid-column: 10 / span 3; justify-self: end; min-height: 56px; }
-
-  @media (max-width: 900px) {
-    .closing { min-height: 0; gap: 56px; padding-block: 72px 40px; }
-    h2 { font-size: var(--t-head-sm); }
-    .foot { display: grid; grid-template-columns: 1fr; gap: 28px; }
-    .foot p, .foot .btn { grid-column: 1; }
-    .foot p { font-size: var(--t-body); }
-    .foot .btn { justify-self: stretch; justify-content: space-between; }
+  h2 {
+    font-size: clamp(62px, 9vw, 198px);
+    letter-spacing: -0.064em;
+    font-weight: 530;
+    line-height: 0.99;
+  }
+  a {
+    margin-top: 3vw;
+  }
+  .fabric {
+    position: absolute;
+    inset: -8% -4%;
+    z-index: -1;
+    mask-image: linear-gradient(90deg, transparent 15%, black 70%);
+  }
+  .fabric svg {
+    width: 100%;
+    height: 100%;
+  }
+  @supports (animation-timeline: view()) {
+    section {
+      view-timeline-name: --close;
+    }
+    .fabric {
+      animation: fold linear both;
+      animation-timeline: --close;
+      animation-range: entry 0% exit 80%;
+    }
+    @keyframes fold {
+      from {
+        transform: translateY(25%) rotate(8deg);
+      }
+      to {
+        transform: translateY(-22%) rotate(-10deg);
+      }
+    }
+  }
+  @media (max-width: 760px) {
+    section {
+      padding-bottom: 118px;
+    }
+    h2 {
+      font-size: 14.5vw;
+    }
+    .fabric {
+      inset: 6% -10% -12% -85%;
+      mask-image: linear-gradient(transparent 38%, black 85%);
+    }
+    a {
+      margin-top: 32px;
+    }
   }
 </style>

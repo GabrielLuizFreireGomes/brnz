@@ -2,30 +2,32 @@
 import '../styles/global.css';
 import ArtDefs from '../components/art/ArtDefs.astro';
 import fontLatin from '@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2?url';
-import fontBrand from '../fonts/sans-sara.woff2?url';
+
 import { instagramUrl, whatsappNumber, services } from '../data/site';
 
 interface Props { title: string; description: string }
 const { title, description } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const canonical = new URL(base, Astro.site);
+const home = new URL(base, Astro.site);
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const isHome=canonical.pathname.replace(/\/$/,'')===home.pathname.replace(/\/$/,'');
 const socialImage = new URL(`${base}og-brnz.png`, Astro.site);
-const organizationId = `${canonical.href}#organization`;
-const websiteId = `${canonical.href}#website`;
+const organizationId = `${home.href}#organization`;
+const websiteId = `${home.href}#website`;
 const structuredData = {
   '@context': 'https://schema.org',
   '@graph': [
     {
       '@type': 'Organization', '@id': organizationId,
-      name: 'BRNZ', url: canonical.href,
-      logo: { '@type': 'ImageObject', url: new URL('brnz-logo.svg', canonical).href, width: 444, height: 174 },
+      name: 'BRNZ', url: home.href,
+      logo: { '@type': 'ImageObject', url: new URL('brnz-logo.svg', home).href, width: 444, height: 174 },
       description: 'Estúdio criativo de design, vídeo, fotografia, sites e automação. Atendimento online em todo o Brasil.',
       telephone: `+${whatsappNumber}`, sameAs: [instagramUrl],
       areaServed: { '@type': 'Country', name: 'Brasil' },
     },
-    { '@type': 'WebSite', '@id': websiteId, url: canonical.href, name: 'BRNZ', inLanguage: 'pt-BR', publisher: { '@id': organizationId } },
+    { '@type': 'WebSite', '@id': websiteId, url: home.href, name: 'BRNZ', inLanguage: 'pt-BR', publisher: { '@id': organizationId } },
     { '@type': 'WebPage', '@id': `${canonical.href}#webpage`, url: canonical.href, name: title, description, inLanguage: 'pt-BR', isPartOf: { '@id': websiteId }, about: { '@id': organizationId }, primaryImageOfPage: { '@type': 'ImageObject', url: socialImage.href } },
-    ...services.map(service => ({ '@type': 'Service', '@id': `${canonical.href}#${service.id}`, name: service.name, description: service.text, url: `${canonical.href}#${service.id}`, provider: { '@id': organizationId } })),
+    ...(isHome?services:[]).map(service => ({ '@type': 'Service', '@id': `${canonical.href}#${service.id}`, name: service.name, description: service.text, url: `${canonical.href}#${service.id}`, provider: { '@id': organizationId } })),
   ],
 };
 ---
@@ -37,7 +39,7 @@ const structuredData = {
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="preload" href={fontLatin} as="font" type="font/woff2" crossorigin="anonymous" />
-    <link rel="preload" href={fontBrand} as="font" type="font/woff2" crossorigin="anonymous" />
+
     <link rel="canonical" href={canonical} />
     <link rel="sitemap" type="application/xml" href={`${base}sitemap.xml`} />
     <meta name="theme-color" content="#07080f" />
@@ -62,9 +64,9 @@ const structuredData = {
     <meta name="twitter:image" content={socialImage} />
     <meta name="twitter:image:alt" content="BRNZ — design, vídeo, foto, site e automação num time só." />
     <script type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />
-    <script is:inline define:vars={{ previewMotion: import.meta.env.DEV }}>
+    <script is:inline>
       document.documentElement.classList.add('js');
-      document.documentElement.dataset.motion = previewMotion || !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'on' : 'off';
+      document.documentElement.dataset.motion = !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'on' : 'off';
     </script>
   </head>
   <body>

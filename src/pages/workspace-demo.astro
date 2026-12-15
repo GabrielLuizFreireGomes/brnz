@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR" data-workspace-demo>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <title>Demonstração do BRNZ Workspace</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script>
+      import { signIn } from '../../app/src/core/session';
+      import { db } from '../../app/src/data/db';
+      // Instância descartável, com os mesmos componentes e regras do produto.
+      signIn('rafael');
+      const data = db();
+      const profile = data.users.find((u) => u.id === 'rafael')!;
+      profile.preferences = { theme: 'dark' };
+      const item = data.pieces.find(
+        (p) => p.clientId === profile.clientId && p.area === 'post' && p.stage === 'aprovacao',
+      );
+      const view = new URLSearchParams(location.search).get('tela');
+      const route =
+        view === 'revisao' && item ? 'conteudo/' + item.id : view === 'resultados' ? 'busca' : 'inicio';
+      if (!location.hash) history.replaceState(null, '', '#/' + route);
+      if (window === window.top) {
+        // Um link aberto fora do modal também identifica a conta de exemplo.
+        const client = data.clients.find((c) => c.id === profile.clientId)!;
+        client.name = 'Demo · ' + client.name;
+      }
+      import('../../app/src/main');
+    </script>
+  </body>
+</html>

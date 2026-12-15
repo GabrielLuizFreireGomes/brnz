@@ -7,6 +7,8 @@ import './styles/entry.css';
 import './styles/themes.css';
 import './styles/notifications.css';
 import './styles/review-cards.css';
+import './styles/client.css';
+import { showcase } from './core/storage';
 import { applyTheme, mountTheme } from './ui/theme';
 import { mountNotifications } from './ui/notifications';
 import { preferencesOf } from './data/profile';
@@ -152,7 +154,7 @@ onChange((external) => {
 window.addEventListener('brnz:session', () => { lastRoute = ''; draw(); });
 draw();
 
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+if (!showcase && import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
 }
 

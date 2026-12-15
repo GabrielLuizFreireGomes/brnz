@@ -13,7 +13,7 @@ export function clientSwitcher(c: Ctx, location: 'side' | 'top') {
   return html`<div class="client-context client-context--${location}">
     <span class="context-label">${c.staff ? 'Cliente em foco' : 'Seu espaço'}</span>
     ${c.staff ? html`<button class="client-trigger" type="button" data-switch-open="${id}" aria-expanded="false" aria-haspopup="dialog" aria-controls="${id}" aria-label="Trocar cliente: ${c.client.name}">
-      <span class="client-monogram" style="--client-hue:${c.client.hue}">${clientInitials(c.client.name)}</span>
+      <span class="client-monogram" style="--client-hue:${c.client.hue}">${c.client.id === 'sorriso-leve' ? html`<span class="clinic-mark">sl<svg width="18" height="5" viewBox="0 0 20 6" fill="none" aria-hidden="true"><path d="M1 1Q10 10 19 1" stroke="currentColor" stroke-width="1.3"/></svg></span>` : clientInitials(c.client.name)}</span>
       <span class="client-trigger-text"><strong>${c.client.name}</strong><small>Plano ${planName(c.plan)}</small></span>${icon('expand')}
     </button>
     <div class="client-popover" id="${id}" popover="auto" role="dialog" aria-label="Escolher cliente">
@@ -24,7 +24,7 @@ export function clientSwitcher(c: Ctx, location: 'side' | 'top') {
       </button>`)}</div>
       <p class="switcher-empty" data-switch-empty hidden>Nenhum cliente encontrado.</p>
       <a class="switcher-manage" href="#/clientes">${icon('users')}Gerenciar clientes${icon('chevron')}</a>
-    </div>` : html`<div class="client-trigger client-trigger--static"><span class="client-monogram" style="--client-hue:${c.client.hue}">${clientInitials(c.client.name)}</span><span class="client-trigger-text"><strong>${c.client.name}</strong><small>Plano ${planName(c.plan)}</small></span></div>`}
+    </div>` : html`<div class="client-trigger client-trigger--static"><span class="client-monogram" style="--client-hue:${c.client.hue}">${c.client.id === 'sorriso-leve' ? html`<span class="clinic-mark">sl<svg width="18" height="5" viewBox="0 0 20 6" fill="none" aria-hidden="true"><path d="M1 1Q10 10 19 1" stroke="currentColor" stroke-width="1.3"/></svg></span>` : clientInitials(c.client.name)}</span><span class="client-trigger-text"><strong>${c.client.name}</strong><small>Plano ${planName(c.plan)}</small></span></div>`}
   </div>`;
 }
 

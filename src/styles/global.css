@@ -1,14 +1,5 @@
 @import '@fontsource-variable/inter-tight';
-@import './cta.css';
 
-/* Sans Sara (S. John Ross / Cumberland Fontworks): a fonte da marca escolhida pelo Arthur.
-   Licença gratuita só para uso pessoal; o uso no site depende da licença comercial do autor. */
-@font-face {
-  font-family: 'Sans Sara';
-  src: url('../fonts/sans-sara.woff2') format('woff2');
-  font-weight: 400;
-  font-display: swap;
-}
 
 /* ---------- Tokens ---------- */
 :root {
@@ -36,7 +27,7 @@
 
   /* Grotesca neutra, a mesma família de referência da Walks */
   --font: 'Inter Tight Variable', 'Inter Tight', 'Inter', system-ui, sans-serif;
-  --font-brand: 'Sans Sara', 'Inter Tight Variable', system-ui, sans-serif;
+  --font-brand: var(--font);
 
   /* Seis passos de tipo, mais a marca no rodapé */
   --t-small: 0.9375rem;                                  /* 15px */
@@ -91,7 +82,7 @@ section[id] { scroll-margin-top: 16px; }
 main:focus { outline: none; }
 h1, h2, h3, h4 { font-weight: 700; line-height: 1.05; letter-spacing: -0.03em; text-wrap: balance; }
 /* Títulos de seção na fonte da marca; texto corrido na grotesca. */
-h1, h2, .brand-type { font-family: var(--font-brand); font-weight: 400 !important; font-synthesis: none; letter-spacing: 0.01em !important; }
+h1, h2, .brand-type { font-family: var(--font); font-weight: 600; letter-spacing: -.05em; }
 p { text-wrap: pretty; }
 ul, ol { padding: 0; list-style: none; }
 
@@ -182,64 +173,7 @@ ul, ol { padding: 0; list-style: none; }
 @keyframes line-up { to { transform: none; } }
 @keyframes fade-up { to { opacity: 1; transform: none; } }
 
-/* Leitura indicada pelo azul da marca, sem capturar o scroll. */
-@supports (animation-timeline: scroll()) {
-  @media (min-width: 0px) {
-    body::before { content: ''; position: fixed; inset: 0 0 auto; height: 3px; z-index: 30; background: var(--brand-hi); transform-origin: left; animation: reading linear both; animation-timeline: scroll(root); pointer-events: none; }
-    @keyframes reading { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-  }
-}
-
 html:not([data-motion='on']) { scroll-behavior: auto; }
 html:not([data-motion='on']) *, html:not([data-motion='on']) *::before, html:not([data-motion='on']) *::after { animation: none !important; transition: none !important; }
 html:not([data-motion='on']) .pointer-flow { display: none; }
 html:not([data-motion='on']).motion-ready [data-reveal], html:not([data-motion='on']) [data-load], html:not([data-motion='on']) [data-line], html:not([data-motion='on']) [data-tile], html:not([data-motion='on']) [data-rise], html:not([data-motion='on']) .wordmark { opacity: 1 !important; transform: none !important; }
-
-/* ---------- Arredondado: blocos de cor viram cartões soltos na página ---------- */
-.services, .builder, .closing { margin-inline: var(--margin); }
-.services { gap: 12px; }
-.services .statement, .services .rows, .builder, .closing, .facts, .person, .plan { border-radius: var(--r-card); overflow: hidden; }
-.portrait, .field input, .side { border-radius: var(--r-small); }
-.chip span { border-radius: var(--radius); }
-.compare { gap: 8px; }
-.faq { margin-inline: var(--margin); border-radius: var(--r-card); }
-.closing { margin-block: 12px; }
-.footer { border-radius: var(--r-card) var(--r-card) 0 0; }
-.table tbody tr > :first-child { border-radius: var(--r-small) 0 0 var(--r-small); }
-.table tbody tr > :last-child { border-radius: 0 var(--r-small) var(--r-small) 0; }
-.table tbody tr > .featured, .table .cta-row > :first-child { border-radius: 0; }
-.table thead .featured { border-radius: var(--r-card) var(--r-card) 0 0; }
-.table .cta-row .featured { border-radius: 0 0 var(--r-card) var(--r-card); }
-@media (max-width: 860px) {
-  .services { gap: 8px; }
-}
-
-/* ---------- Setores: pontos laterais ---------- */
-.sector-dots {
-  position: fixed; z-index: 25; right: max(14px, env(safe-area-inset-right)); top: 50%; translate: 0 -50%;
-  display: grid; gap: 4px;
-}
-.sector-dots a { position: relative; display: grid; place-items: center; width: 28px; height: 28px; }
-.sector-dots a::before {
-  content: ''; width: 7px; height: 7px; border-radius: 999px; background: rgba(243, 244, 251, 0.35);
-  transition: height 350ms var(--ease-out), background-color 250ms;
-}
-.sector-dots a[aria-current]::before { height: 22px; background: var(--brand-pale); }
-.sector-dots[data-tone='light'] a::before { background: rgba(12, 16, 48, 0.3); }
-.sector-dots[data-tone='light'] a[aria-current]::before { background: var(--brand); }
-.sector-dots span {
-  position: absolute; right: 34px; padding: 6px 12px; border-radius: 999px; white-space: nowrap;
-  background: var(--on-dark); color: var(--navy); font-size: 0.8125rem; font-weight: 600;
-  opacity: 0; translate: 6px 0; pointer-events: none; transition: opacity 200ms, translate 250ms var(--ease-out);
-}
-.sector-dots a:hover span, .sector-dots a:focus-visible span { opacity: 1; translate: 0 0; }
-@media (max-width: 900px), (hover: none) { .sector-dots { display: none; } }
-
-/* ---------- Rolagem: o topo recua, cada setor entra subindo e crescendo ---------- */
-@supports (animation-timeline: view()) {
-  @media (min-width: 0px) {
-    .hero .stage, .hero .opening { animation: hero-out linear both; animation-timeline: scroll(root); animation-range: 0 90svh; }
-  }
-}
-@keyframes hero-out { to { opacity: 0; transform: translateY(-14vh) scale(0.9); filter: blur(8px); } }
-@keyframes sector-in { from { opacity: 0.15; transform: translateY(12vh) scale(0.94); } to { opacity: 1; transform: none; } }

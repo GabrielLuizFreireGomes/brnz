@@ -47,25 +47,19 @@ export const stages: Stage[] = [
 
 export type Plan = { id: string; name: string; price: string; period: string; note?: string; cells: string[]; featured?: boolean };
 
-// PREÇOS FICTÍCIOS para ter uma ideia, baseados em pesquisa de mercado (out/2026, freelancers e pequenas agências no Brasil):
-// - identidade visual: logo simples R$ 800–1.500; identidade completa R$ 2.500–8.000
-// - social media pequena empresa: R$ 1.500–3.500/mês (12–16 posts, stories, 4–8 reels)
-// - edição de reels (material fornecido): R$ 100–350 por vídeo
-// - landing page com freelancer: R$ 300 a R$ 3.000+; agência acima de R$ 5.000
-// - chatbot de WhatsApp: plataforma ~US$ 100+/mês, mais implantação
-// Os valores ficam abaixo da soma dos profissionais separados: esse é o argumento do pacote.
+// Confirmar escopos antes da publicação. Valores sob consulta.
 export const planRows = ['Indicado para', 'Formato', 'Identidade visual', 'Posts', 'Vídeos curtos', 'Foto e filmagem', 'Site', 'Automação', 'BRNZ Workspace'];
 export const plans: Plan[] = [
   {
-    id: 'largada', name: 'Largada', price: 'R$ 1.490', period: 'projeto único',
+    id: 'largada', name: 'Largada', price: 'Sob consulta', period: 'projeto único',
     cells: ['Quem está abrindo o negócio', 'Projeto único', 'Logo, cores e fontes', 'Kit com 6 modelos editáveis', 'Não incluso', 'Não incluso', 'Não incluso', 'Não incluso', 'Não incluso'],
   },
   {
-    id: 'presenca', name: 'Presença', price: 'R$ 2.290', period: 'por mês', note: 'Contrato mínimo de 3 meses', featured: true,
+    id: 'presenca', name: 'Presença', price: 'Sob consulta', period: 'por mês', note: 'Contrato mínimo de 3 meses', featured: true,
     cells: ['Quem já vende e quer constância', 'Mensal', 'Ajustes na que você já tem', '12 por mês', '4 por mês', '1 sessão por mês', 'Não incluso', 'Não incluso', 'Acesso incluído'],
   },
   {
-    id: 'completo', name: 'Completo', price: 'R$ 3.990', period: 'por mês', note: '+ R$ 1.990 de implantação do site e da automação',
+    id: 'completo', name: 'Completo', price: 'Sob consulta', period: 'por mês', note: 'Implantação do site e da automação orçada à parte',
     cells: ['Quem quer tudo rodando junto', 'Mensal', 'Completa ou revisão', '16 por mês', '8 por mês', '1 sessão por mês', 'Landing page de até 3 páginas', 'Atendimento no WhatsApp', 'Acesso incluído'],
   },
 ];
@@ -85,7 +79,7 @@ export type Person = { name: string; role: string; bio: string; initials: string
 // Fotos e perfis consultados nos links fornecidos pelo usuário em 30/10/2026.
 // O crédito do Buguei Meu Cérebro precisa de autorização do canal antes de ir ao ar.
 export const team: Person[] = [
-  { name: 'Arthur Branze', initials: 'AB', photo: arthurBranzePhoto, role: 'Design e edição de vídeo', bio: 'Cuida da identidade, dos posts e da edição. Edita os vídeos do Buguei Meu Cérebro, canal com mais de 11 milhões de seguidores no TikTok.', links: [{ label: 'LinkedIn', url: 'https://www.linkedin.com/in/arthurbranze/' }] },
+  { name: 'Arthur Branze', initials: 'AB', photo: arthurBranzePhoto, role: 'Design e edição de vídeo', bio: 'Cuida da identidade, dos posts e da edição.', links: [{ label: 'LinkedIn', url: 'https://www.linkedin.com/in/arthurbranze/' }] },
   { name: 'Gabriel Gomes', initials: 'GG', photo: gabrielPhoto, role: 'Sites e automação', bio: 'Desenvolve landing pages, lojas e automações de atendimento que tiram trabalho repetitivo do seu dia.', links: [{ label: 'LinkedIn', url: 'https://www.linkedin.com/in/gabriel-luiz-freire-gomes/' }, { label: 'GitHub', url: 'https://github.com/GabrielLuizFreireGomes' }] },
   { name: 'Enzo Rabello Cezar', initials: 'ER', photo: enzoPhoto, role: 'Videomaker', bio: 'Videomaker da BRNZ, com foco em produção audiovisual e captação de vídeo.', links: [{ label: 'LinkedIn', url: 'https://www.linkedin.com/in/enzo-rabello-cezar-1479a1348/' }] },
   { name: 'Arthur Carneiro', initials: 'AC', photo: arthurCarneiroPhoto, role: 'Software e infraestrutura', bio: 'Une desenvolvimento de software e infraestrutura de TI, com atuação em Python, SQL, JavaScript e AWS.', links: [{ label: 'LinkedIn', url: 'https://www.linkedin.com/in/arthur-carneiro-campos/' }] },
@@ -94,7 +88,7 @@ export const team: Person[] = [
 // AMOSTRA: região de captação presencial (DDD 12)
 export const facts = [
   { label: 'Atendimento', value: 'Online, todo o Brasil' },
-  { label: 'Captação', value: 'Vale do Paraíba, SP' },
+  { label: 'Captação', value: 'Local a combinar' },
   { label: 'WhatsApp', value: whatsappDisplay },
   { label: 'Instagram', value: instagramHandle },
 ];
@@ -103,10 +97,10 @@ export type Faq = { q: string; a: string; category: 'Planos e Workspace' | 'Prod
 
 // AMOSTRA: prazos, ajustes e atendimento precisam ser confirmados
 export const faqs: Faq[] = [
-  { category: 'Planos e Workspace', q: 'O que encontro no BRNZ Workspace?', a: 'Seus pedidos, o andamento da produção, peças para aprovar e os arquivos de cada projeto. Você também acompanha métricas do site e do design e gerencia sua conta e assinatura pelo celular ou computador. O acesso faz parte dos planos Presença e Completo; o Largada fica com a entrega do projeto.' },
+  { category: 'Planos e Workspace', q: 'O que encontro no BRNZ Workspace?', a: 'Você acompanha prazos, compara versões, pede ajustes e conversa com o time. Os planos Presença e Completo incluem o Workspace. No Completo, você também acompanha o site e consulta os dados de busca. A demonstração usa dados de exemplo.' },
   { category: 'Planos e Workspace', q: 'Já tenho alguém de marketing. Faz sentido?', a: 'Faz. A gente executa o que a estratégia pede: identidade, posts, vídeo, site. Quem cuida do marketing passa a ter um time inteiro para produzir, em vez de vários fornecedores.' },
   { category: 'Planos e Workspace', q: 'Preciso contratar tudo de uma vez?', a: 'Não. Dá para começar só com posts, só com o site ou só com a identidade, e somar o resto quando fizer sentido. O time continua o mesmo.' },
-  { category: 'Planos e Workspace', q: 'Quanto custa?', a: 'Os pacotes começam em R$ 1.490 (projeto único) e R$ 2.290 por mês. O valor final depende do tamanho do negócio e do que entra no escopo; pelo WhatsApp você recebe o do seu caso.' },
+  { category: 'Planos e Workspace', q: 'Quanto custa?', a: 'Há projetos avulsos e planos mensais. O valor final depende do tamanho do negócio e do que entra no escopo; pelo WhatsApp você recebe o do seu caso.' },
   { category: 'Produção e atendimento', q: 'Quanto tempo leva?', a: 'Posts e edições curtas costumam sair em poucos dias; identidade e site levam algumas semanas. O prazo é combinado antes de começar.' },
   { category: 'Produção e atendimento', q: 'Posso pedir ajustes?', a: 'Pode. Cada entrega inclui as rodadas de ajuste combinadas no início, para a peça chegar onde você imaginou.' },
   { category: 'Produção e atendimento', q: 'Vocês atendem fora da região?', a: 'Sim. Conversa, aprovação e entrega acontecem online. Só a captação de foto e vídeo é presencial, combinada caso a caso.' },

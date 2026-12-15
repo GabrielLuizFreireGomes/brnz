@@ -1,3 +1,4 @@
+import { local, showcase } from '../core/storage';
 // Dados de exemplo enquanto não existe backend. Tudo fica no localStorage do aparelho e é compartilhado
 // entre abas: o que a equipe sobe aparece ao vivo para o cliente (BroadcastChannel + evento storage).
 // Para ligar a uma API real, troque as funções deste arquivo mantendo as mesmas assinaturas.
@@ -12,7 +13,7 @@ export type Stage = 'briefing' | 'criacao' | 'aprovacao' | 'ajuste' | 'aprovado'
 export type PieceKind = 'post' | 'carrossel' | 'story' | 'reels' | 'logo' | 'banner' | 'cardapio' | 'identidade';
 export type Piece = {
   id: string; clientId: string; area: 'design' | 'post'; kind: PieceKind; title: string; stage: Stage;
-  due: string; updatedAt: string; publishedAt?: string; by: string; image?: string; note?: string;
+  due: string; updatedAt: string; publishedAt?: string; by: string; image?: string; note?: string; revision?: number; previousImage?: string;
   metrics?: { alcance: number; curtidas: number; comentarios: number; salvos: number };
   log: { at: string; by: string; text: string }[];
 };
@@ -89,7 +90,7 @@ function seed(): Db {
     piece({ clientId: 'sorriso-leve', area: 'post', kind: 'reels', title: 'Um dia na recepção', stage: 'criacao', due: at(5), by: 'captacao' }),
     piece({ clientId: 'sorriso-leve', area: 'post', kind: 'post', title: 'Horário estendido às quintas', stage: 'publicado', due: at(-2), by: 'arthur', updatedAt: at(-2), metrics: { alcance: 1960, curtidas: 104, comentarios: 9, salvos: 6 } }),
     piece({ clientId: 'sorriso-leve', area: 'post', kind: 'reels', title: 'Mitos sobre aparelho invisível', stage: 'publicado', due: at(-9), by: 'arthur', updatedAt: at(-9), metrics: { alcance: 14_230, curtidas: 1_018, comentarios: 87, salvos: 212 } }),
-    piece({ clientId: 'sorriso-leve', area: 'design', kind: 'banner', title: 'Banner da fachada, 3 × 1 m', stage: 'aprovacao', due: at(2), by: 'arthur', updatedAt: at(-1, 15, 30) }),
+    piece({ clientId: 'sorriso-leve', area: 'design', kind: 'banner', title: 'Letreiro da fachada', stage: 'aprovacao', due: at(2), by: 'arthur', updatedAt: at(-1, 15, 30) }),
 
     // Ateliê Maré: Largada, identidade
     piece({ clientId: 'atelie-mare', area: 'design', kind: 'identidade', title: 'Logo e paleta: duas rotas', stage: 'aprovacao', due: at(1), by: 'arthur', image: work.identidade, updatedAt: at(0, 11, 5) }),
@@ -98,6 +99,15 @@ function seed(): Db {
     // Brasa 12: Presença
     piece({ clientId: 'brasa-12', area: 'post', kind: 'reels', title: 'Smash no ponto, em câmera lenta', stage: 'criacao', due: at(2), by: 'captacao' }),
     piece({ clientId: 'brasa-12', area: 'post', kind: 'post', title: 'Combo de terça', stage: 'publicado', due: at(-4), by: 'arthur', updatedAt: at(-4), metrics: { alcance: 4120, curtidas: 351, comentarios: 40, salvos: 22 } }),
+  ];
+
+  const cover = pieces.find(p => p.clientId === 'sorriso-leve' && p.kind === 'carrossel')!;
+  cover.revision = 2;
+  cover.previousImage = new URL('../assets/demo/capa-v1.svg', import.meta.url).href;
+  cover.log = [
+    { at: cover.updatedAt, by: 'arthur', text: 'Arthur enviou a versão 2 com a foto na capa.' },
+    { at: at(-1, 14, 15), by: 'rafael', text: 'Rafael pediu um ajuste. Podemos destacar o sorriso na capa?' },
+    { at: at(-1, 11, 20), by: 'arthur', text: 'Arthur enviou a primeira versão.' },
   ];
 
   const requests: Request[] = [
@@ -176,13 +186,13 @@ function seed(): Db {
 // ---------- Armazenamento ----------
 
 let cache: Db | null = null;
-const channel = 'BroadcastChannel' in window ? new BroadcastChannel('brnz') : null;
+const channel = !showcase && 'BroadcastChannel' in window ? new BroadcastChannel('brnz') : null;
 const listeners = new Set<(external?: boolean) => void>();
 
 export function db(): Db {
   if (cache) return cache;
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = local.getItem(KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Db;
       if (parsed.version === VERSION) return (cache = parsed);
@@ -194,7 +204,7 @@ export function db(): Db {
 }
 
 function persist(broadcast = true) {
-  try { localStorage.setItem(KEY, JSON.stringify(cache)); }
+  try { local.setItem(KEY, JSON.stringify(cache)); }
   catch { throw new Error('Não foi possível salvar. O armazenamento do navegador pode estar cheio. Remova anexos ou exporte seus dados na Conta.'); }
   if (broadcast) channel?.postMessage('change');
 }
@@ -217,10 +227,10 @@ function reloadFromOutside() {
   listeners.forEach((l) => l(true));
 }
 channel?.addEventListener('message', reloadFromOutside);
-window.addEventListener('storage', (e) => { if (e.key === KEY || e.key === 'brnz:matrix') reloadFromOutside(); });
+if (!showcase) window.addEventListener('storage', (e) => { if (e.key === KEY || e.key === 'brnz:matrix') reloadFromOutside(); });
 
 export function resetDb() {
-  try { localStorage.removeItem(KEY); } catch {}
+  try { local.removeItem(KEY); } catch {}
   cache = null;
   db();
   channel?.postMessage('change');

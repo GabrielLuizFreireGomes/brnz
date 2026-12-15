@@ -2,7 +2,7 @@ import { reducedMotion } from './motion-preference';
 
 const fine = matchMedia('(hover: hover) and (pointer: fine)');
 const cleanups: (() => void)[] = [];
-document.querySelectorAll<HTMLAnchorElement>('a.btn, a.hero-cta, a.contact-link').forEach(button => {
+document.querySelectorAll<HTMLAnchorElement>('a.btn, a.contact-link').forEach(button => {
   button.dataset.tilt = '';
   // Mesmo plano de texto nos CTAs existentes, sem mudar o nome acessível.
   [...button.childNodes].forEach(node => {

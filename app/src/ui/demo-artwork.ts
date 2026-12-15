@@ -1,7 +1,8 @@
 import type { Piece } from "../data/db";
 import bread from "../assets/demo/dona-lu-pao.svg?url";
 import oven from "../assets/demo/dona-lu-fornada.svg?url";
-import smile from "../assets/demo/sorriso-leve.svg?url";
+import smile from "../assets/demo/retrato.webp?url";
+import facade from "../assets/demo/fachada.webp?url";
 import mare from "../assets/demo/atelie-mare.svg?url";
 
 function cover(p: Piece, name: string, paper: string, ink: string) {
@@ -45,6 +46,7 @@ export function artworkFor(p: Piece): string | undefined {
       : /fornada/i.test(p.title)
         ? oven
         : cover(p, "Dona Lu", "#efe5d2", "#443b28");
+  if (p.clientId === "sorriso-leve" && p.kind === "banner" && /fachada/i.test(p.title)) return facade;
   if (p.clientId === "sorriso-leve" && p.area === "post")
     return /clareamento/i.test(p.title)
       ? smile
