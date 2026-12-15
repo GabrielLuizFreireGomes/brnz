@@ -40,7 +40,7 @@ No desktop, navegação lateral com cliente em foco. No celular, barra superior,
 2. Faz um pedido de design com formato, prazo e briefing.
 3. A equipe acompanha o pedido e envia uma imagem para aprovação.
 4. O cliente vê a atualização em outra aba deste mesmo navegador, abre a peça e aprova ou descreve ajustes.
-5. Uma versão nova mantém o histórico; o retorno também entra na conversa.
+5. Uma versão nova preserva a imagem anterior para comparação e mantém o histórico de texto. O retorno também entra na conversa. Apenas a versão atual pode ser aprovada.
 6. A equipe atualiza a etapa. Peças publicadas passam ao acervo com resultados simulados quando disponíveis.
 
 Nos sites: estrutura → design → desenvolvimento → revisão → no ar. A aprovação de revisão comunica o aceite; a equipe continua responsável por mudar a etapa. A maquete é ilustrativa e não corresponde a um site entregue.
@@ -51,9 +51,15 @@ Nos sites: estrutura → design → desenvolvimento → revisão → no ar. A ap
 - Login por e-mail/perfil é uma simulação, sem senha, autenticação ou proteção de servidor.
 - Sessão por aba; dados compartilhados por origem no navegador. Não existe sincronização entre aparelhos ou contas reais.
 - Pagamentos, servidor, métricas e domínios são simulados. Não há cobrança, publicação ou mudança em infraestrutura real.
-- Upload atual aceita imagens até 10 MB, reduzidas para até 1080 px e JPEG. Não preserva arquivo original, transparência ou animação. Vídeo, PDF, arquivos editáveis e versionamento binário são trabalho futuro.
+- Upload atual aceita imagens até 10 MB, reduzidas para até 1080 px e JPEG. Não preserva arquivo original, transparência ou animação. Cada peça mantém a imagem atual e a imediatamente anterior, além do histórico de texto. Não há acervo completo de versões, vídeos, PDFs ou arquivos editáveis.
 - Mensagens não recebem respostas automáticas fictícias: teste o atendimento com outra aba no perfil da equipe.
 
 ## Para a versão com backend
 
 Implementar autenticação e autorização no servidor, isolamento de organizações, armazenamento de arquivos, sincronização transacional, auditoria, pagamentos com webhooks, integrações Google/Bing e monitoramento real. Nenhuma credencial deve ser inserida no bundle do navegador. Consulte `ARQUITETURA.md` para os limites e os pontos de substituição.
+
+## Demonstração no site
+
+A rota `/workspace-demo/` da landing page carrega o mesmo código do app com o perfil de Rafael em memória. Os pedidos e ajustes feitos ali somem ao fechar a demonstração. Essa página não acessa os dados da instalação, não transmite mudanças entre abas e não registra o serviço offline. A versão do app em `/app/` segue com armazenamento local, troca de perfis e sincronização entre abas do mesmo navegador.
+
+As duas imagens da Clínica Sorriso Leve são ilustrações fotográficas geradas para o projeto fictício. Os dados de busca e as mensagens fazem parte da mesma demonstração.

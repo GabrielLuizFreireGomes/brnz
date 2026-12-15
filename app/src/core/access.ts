@@ -1,3 +1,4 @@
+import { local } from '../core/storage';
 // Quem vê o quê. Cada tela do app é um módulo; o acesso sai do papel da pessoa e, para clientes, do plano.
 // O admin pode mudar a matriz plano × módulo na tela "Acessos" sem mexer no código.
 
@@ -62,7 +63,7 @@ const MATRIX_KEY = 'brnz:matrix';
 
 export function loadMatrix(): PlanMatrix {
   try {
-    const raw = localStorage.getItem(MATRIX_KEY);
+    const raw = local.getItem(MATRIX_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
       return Object.fromEntries(plans.map((p) => [p.id, Array.isArray(parsed[p.id]) ? parsed[p.id].filter((id: unknown) => planModules.some((m) => m.id === id)) : defaultMatrix[p.id]])) as PlanMatrix;
@@ -72,11 +73,11 @@ export function loadMatrix(): PlanMatrix {
 }
 
 export function saveMatrix(m: PlanMatrix) {
-  try { localStorage.setItem(MATRIX_KEY, JSON.stringify(m)); } catch { throw new Error('Não foi possível salvar os acessos neste navegador.'); }
+  try { local.setItem(MATRIX_KEY, JSON.stringify(m)); } catch { throw new Error('Não foi possível salvar os acessos neste navegador.'); }
 }
 
 export function resetMatrix() {
-  try { localStorage.removeItem(MATRIX_KEY); } catch {}
+  try { local.removeItem(MATRIX_KEY); } catch {}
 }
 
 /** Módulos visíveis para um papel, olhando o plano do cliente em foco. */

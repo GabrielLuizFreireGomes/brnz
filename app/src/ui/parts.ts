@@ -4,6 +4,8 @@ import { num, shortDate } from '../core/format';
 import { userById, type Piece, type PieceKind, type Stage } from '../data/db';
 import { icon } from './icons';
 import { artworkFor } from './demo-artwork';
+import arthur from '../assets/demo/arthur.webp?url';
+import gabriel from '../assets/demo/gabriel.webp?url';
 
 export const stageLabel: Record<Stage, string> = {
   briefing: 'Briefing', criacao: 'Em produção', aprovacao: 'Para aprovar', ajuste: 'Em ajuste', aprovado: 'Aprovado', publicado: 'Publicado',
@@ -24,9 +26,10 @@ export const stageHint = (s: Stage, staff = false) => html`<span class="mobile-s
 /** Iniciais numa tinta própria de cada pessoa (identidade, não dado). */
 export function avatar(userId: string, size: 'sm' | 'md' | 'lg' = 'md') {
   const u = userById(userId);
+  const photo = u?.photo ?? (u?.id === 'arthur' ? arthur : u?.id === 'gabriel' ? gabriel : undefined);
   const hue = u?.role === 'cliente' ? 32 : 232;
   const n = [...(u?.id ?? '')].reduce((a, c) => a + c.charCodeAt(0), 0);
-  return html`<span class="avatar avatar--${size} ${u?.photo ? 'avatar--photo' : ''}" style="--h:${(hue + (n % 7) * 18) % 360};--avatar-radius:${u?.preferences?.avatarShape === 'circle' ? '50%' : '27%'}" aria-hidden="true">${u?.photo ? html`<img src="${u.photo}" alt="" decoding="async" />` : u?.initials ?? '?'}</span>`;
+  return html`<span class="avatar avatar--${size} ${photo ? 'avatar--photo' : ''}" style="--h:${(hue + (n % 7) * 18) % 360};--avatar-radius:${u?.preferences?.avatarShape === 'circle' ? '50%' : '27%'}" aria-hidden="true">${photo ? html`<img src="${photo}" alt="" decoding="async" />` : u?.initials ?? '?'}</span>`;
 }
 
 /** Miniatura da peça: a imagem enviada, ou um bloco chapado com o formato. */

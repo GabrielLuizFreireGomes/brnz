@@ -1,438 +1,502 @@
 ---
-import WorkspaceLogo from './WorkspaceLogo.astro';
-import WorkspaceShowcase from './WorkspaceShowcase.astro';
-import { Image } from 'astro:assets';
-import { team } from '../data/site';
-import StudioPoster from './StudioPoster.astro';
+import { Image, getImage } from 'astro:assets';
+import BrnzLogo from './BrnzLogo.astro';
 import Arrow from './Arrow.astro';
+import overview from '../assets/workspace/overview-desktop.png';
+import phone from '../assets/workspace/overview-mobile.png';
+import review from '../assets/workspace/design-desktop.png';
+import phoneReview from '../assets/workspace/design-mobile.png';
+import results from '../assets/workspace/results-desktop.png';
+import phoneResults from '../assets/workspace/results-mobile.png';
+import WorkspaceShowcase from './WorkspaceShowcase.astro';
+import { basePath } from '../data/editorial';
+
+const views = await Promise.all(
+  [
+    {
+      id: 'inicio',
+      name: 'Produção',
+      desktop: overview,
+      mobile: phone,
+      title: ['O que está', 'em andamento?'],
+      copy: 'Veja o que a BRNZ está criando, o que espera sua aprovação e a data da próxima entrega.',
+      alt: 'Painel com duas peças para revisar, trabalhos em produção, cliques e conversa com a equipe.',
+    },
+    {
+      id: 'revisao',
+      name: 'Revisão',
+      desktop: review,
+      mobile: phoneReview,
+      title: ['O que mudou', 'na nova versão?'],
+      copy: 'Compare a capa anterior com a nova, confira o pedido de ajuste e aprove a versão que vai ao ar.',
+      alt: 'Segunda versão da capa do carrossel com histórico do pedido de ajuste e botão para ver a anterior.',
+    },
+    {
+      id: 'resultados',
+      name: 'Resultados',
+      desktop: results,
+      mobile: phoneResults,
+      title: ['Como acharam', 'o seu site?'],
+      copy: 'Descubra quais buscas trouxeram visitas, veja as páginas mais acessadas e exporte o relatório.',
+      alt: 'Gráfico de cliques por dia com opções de período, origem e exportação.',
+    },
+  ].map(async (v) => ({ ...v, small: await getImage({ src: v.mobile, format: 'webp', quality: 94 }) })),
+);
+const url = basePath + 'workspace-demo/';
 ---
 
 <section id="workspace" aria-labelledby="workspace-title">
-  <div class="pitch">
-    <WorkspaceLogo />
-    <h2 id="workspace-title">
-      Aprove a arte
-      <br />
-      com o time.
-    </h2>
-    <p>
-      Quer mudar alguma coisa? Deixe um comentário na arte e o time já sabe qual versão ajustar.
-    </p>
+  <div class="light" aria-hidden="true">
+    <svg viewBox="0 0 1400 750" preserveAspectRatio="none" fill="none">
+      <defs>
+        <linearGradient id="beam">
+          <stop stop-color="#334dff" stop-opacity="0" />
+          <stop offset=".4" stop-color="#5e78ff" stop-opacity=".45" />
+          <stop offset=".8" stop-color="#d5e3ff" />
+          <stop offset="1" stop-color="#647aff" />
+        </linearGradient>
+      </defs>
+      {Array.from({ length: 50 }, (_, i) => (
+        <path
+          stroke="url(#beam)"
+          stroke-width=".85"
+          d={`M 120 ${620 + i * 3} C 530 ${820 - i * 9} 620 ${130 - i * 5} 1030 ${145 + i * 5} S 1360 ${125 + i * 10} 1470 ${35 + i * 8}`}
+        />
+      ))}
+    </svg>
   </div>
-  <div class="stage">
-    <div id="demo" data-format="post" data-status="review">
-      <header>
-        <Image src={team[0].photo} width={88} height={88} alt="" loading="lazy" />
-        <div>
-          <strong>{team[0].name}</strong>
-          <p>Design e edição</p>
+  <div class="product">
+    <h2 id="workspace-title">
+      <BrnzLogo title="BRNZ" /> <span>Workspace</span>
+    </h2>
+    <div class="switcher" role="group" aria-label="Explorar o Workspace">
+      {views.map((v, i) => (
+        <button type="button" aria-pressed={String(!i)} aria-controls={'ws-' + v.id} data-view={v.id}>
+          {v.name}
+        </button>
+      ))}
+      <i aria-hidden="true"></i>
+    </div>
+    <div class="story" aria-live="polite" aria-atomic="true">
+      {views.map((v, i) => (
+        <div hidden={i !== 0} id={'ws-' + v.id}>
+          <h3>
+            {v.title[0]}
+            <br /> {v.title[1]}
+          </h3>
+          <p>{v.copy}</p>
         </div>
-        <span class="flag" role="status">
-          Em revisão
-        </span>
-      </header>
-      <div class="preview">
-        <div class="piece">
-          <StudioPoster />
-        </div>
-        <div class="decision">
-          <div>
-            <small data-piece>Post</small>
-            <h3>Quem faz a BRNZ</h3>
-          </div>
-          <div class="review">
-            <button data-approve>
-              <svg
-                width="18"
-                height="18"
-                stroke="currentColor"
-                stroke-width="2"
-                viewBox="0 0 24 24"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path d="m4 12 5 5L20 6" />
-              </svg>
-              Aprovar peça
-            </button>
-            <button data-adjust>Pedir ajuste</button>
-          </div>
-          <form hidden>
-            <label for="feedback">O que mudaria?</label>
-            <textarea
-              maxlength="220"
-              id="feedback"
-              rows="2"
-              placeholder="Ex. aumentar o título…"
-              required
-            ></textarea>
-            <div>
-              <button>Simular pedido</button>
-              <button type="button" data-back>
-                Voltar
-              </button>
-            </div>
-          </form>
-          <div class="done" hidden>
-            <p></p>
-            <button data-undo>Testar de novo</button>
-          </div>
-        </div>
+      ))}
+    </div>
+    <div class="actions">
+      <a href={url} data-explore aria-haspopup="dialog" class="action-primary">
+        Testar o Workspace <Arrow size={18} />
+      </a>
+      <a href="#comparar" data-compare>
+        Comparar planos{' '}
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 20 20"
+          stroke="currentColor"
+          stroke-width="1.6"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path d="M10 2v15m-6-6 6 6 6-6" />
+        </svg>
+      </a>
+    </div>
+    <div class="display">
+      <a
+        href={url}
+        data-explore
+        class="screen"
+        aria-haspopup="dialog"
+        aria-label="Abrir demonstração interativa do Workspace"
+      >
+        {views.map((v, i) => (
+          <picture class:list={{ selected: !i }} aria-hidden={String(!!i)}>
+            <source media="(max-width:620px)" srcset={v.small.src} />
+            <Image
+              src={v.desktop}
+              alt={v.alt}
+              loading="lazy"
+              widths={[1012, 1464, 1830]}
+              sizes="(max-width: 960px) 90vw, 59vw"
+              quality={94}
+            />
+          </picture>
+        ))}
+      </a>
+      <div class="caption">
+        <span>Plano Completo · Dados de exemplo</span>
+        <a href={url} data-explore aria-haspopup="dialog">
+          Abrir em tela cheia
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            aria-hidden="true"
+          >
+            <path d="M8 2H2v6m10-6h6v6M2 12v6h6m10-6v6h-6" />
+          </svg>
+        </a>
       </div>
-      <footer>Simulação local. Nenhuma ação será enviada.</footer>
     </div>
   </div>
-  <div class="cta">
-    <a class="action-primary" href="#comparar" data-compare>
-      Ver planos com Workspace <Arrow size={18} />
-    </a>
-    <WorkspaceShowcase />
-  </div>
+  <WorkspaceShowcase />
 </section>
 <style>
   section {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
     background:
-      radial-gradient(ellipse 53% 107% at 78% 95%, #5775ff 0%, #2841cc 62%, transparent 98%), #112595;
-    padding: clamp(46px, 5.5vw, 130px) 5vw;
-    display: grid;
-    grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
-    gap: 30px 4vw;
+      radial-gradient(ellipse 64% 87% at 85% 48%, #314efa 0%, #162ca4 43%, #0a123a 75%, transparent 100%),
+      linear-gradient(#070916, #06091c 30%, #080b23 70%, #07080f);
+    padding: clamp(68px, 7vw, 155px) 4vw clamp(58px, 6vw, 145px) 5vw;
   }
-  .pitch {
-    align-self: end;
+  .light {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .light svg {
+    width: 100%;
+    height: 100%;
+  }
+  .product {
+    max-width: 1970px;
+    margin: auto;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 32fr) minmax(0, 60fr);
+    grid-template-rows: auto auto auto auto;
+    column-gap: 4vw;
+    align-content: center;
   }
   h2 {
-    font-size: clamp(42px, 5vw, 118px);
-    line-height: 1;
-    margin: 32px 0 22px;
-    letter-spacing: -0.048em;
-  }
-  .pitch p {
-    max-width: 36ch;
-    line-height: 1.46;
-    color: #e4eaff;
-  }
-  .cta {
-    display: flex;
-    align-items: start;
-    flex-direction: column;
-    gap: 14px;
-  }
-  .cta a {
-    font-size: clamp(16px, 1.2vw, 22px);
-  }
-  .stage {
-    grid-column: 2;
-    grid-row: 1/3;
-    align-self: center;
-    perspective: 1400px;
-  }
-  #demo {
-    border-radius: 22px;
-    color: #0c1332;
-    background: #f7f8ff;
-    box-shadow:
-      0 30px 55px -22px #00095199,
-      0 4px 0 #b2befc,
-      inset 0 0 0 1px white;
-    overflow: clip;
-    container-type: inline-size;
-  }
-  header {
-    display: flex;
-    gap: 13px;
-    align-items: center;
-    padding: 4cqw 5cqw;
-    border-bottom: 1px solid #d6dbed;
-  }
-  header img {
-    width: clamp(38px, 8cqw, 60px);
-    border-radius: 50%;
-  }
-  strong,
-  header p {
-    display: block;
-    line-height: 1.25;
-  }
-  strong {
-    font-size: clamp(15px, 3cqw, 24px);
-  }
-  header p,
-  small,
-  footer {
-    font-size: clamp(13px, 2.5cqw, 18px);
-    color: #4d5779;
-  }
-  .flag {
-    margin-left: auto;
+    align-self: end;
+    color: #f9faff;
     display: flex;
     align-items: center;
-    gap: 7px;
-    color: #233a9f;
-    font-size: clamp(13px, 2.4cqw, 18px);
-    font-weight: 550;
+    gap: 16px;
+    margin-bottom: clamp(24px, 2.8vw, 62px);
   }
-  .flag:before {
-    content: '';
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: currentColor;
+  h2 :global(svg) {
+    width: clamp(76px, 7vw, 148px);
+    flex-shrink: 0;
   }
-  [data-status='approved'] .flag {
-    color: #096644;
+  h2 span {
+    font-size: clamp(20px, 1.92vw, 40px);
+    font-weight: 490;
+    letter-spacing: -0.04em;
+    padding-left: 16px;
+    border-left: 1px solid #ccd4ff77;
   }
-  .preview {
+  .switcher {
+    position: relative;
     display: grid;
-    align-items: center;
-    grid-template-columns: 1.13fr 1fr;
-    gap: 5cqw;
-    padding: 5cqw;
-  }
-  .piece {
+    grid-template-columns: repeat(3, 1fr);
+    border-bottom: 1px solid #bfcaff42;
     width: 100%;
-    aspect-ratio: 1;
-    transition: transform 0.45s var(--ease-out);
-    align-self: center;
-    justify-self: center;
+    align-self: end;
   }
-  [data-status='approved'] .piece {
-    animation: stamp 0.72s var(--ease-out);
-  }
-  @keyframes stamp {
-    40% {
-      transform: rotate(-4deg) scale(0.9);
-    }
-    70% {
-      transform: rotate(1deg) scale(1.02);
-    }
-  }
-  [data-format='story'] .piece {
-    aspect-ratio: 9/16;
-    width: 68%;
-  }
-  [data-format='site'] .piece {
-    aspect-ratio: 16/9;
-  }
-  h3 {
-    font-size: clamp(24px, 5.3cqw, 54px);
-    line-height: 1.05;
-    font-weight: 600;
-    margin: 4px 0 4cqw;
-  }
-  button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-height: 46px;
-    border-radius: 40px;
-    padding: 12px 14px;
-    font-weight: 550;
-    font-size: clamp(14px, 2.7cqw, 20px);
-    line-height: 1.2;
+  .switcher button {
+    font: inherit;
+    color: #b6bfe1;
+    background: none;
+    border: none;
+    font-weight: 520;
+    font-size: clamp(15px, 1.23vw, 26px);
     cursor: pointer;
-    border: 1px solid #bec4db;
-    background: transparent;
-    transition:
-      transform 0.25s,
-      background 0.25s;
+    min-height: 46px;
+    padding: 0 0 0.7em;
+    transition: color 0.3s;
   }
-  .review,
-  form:not([hidden]),
-  .done:not([hidden]) {
-    display: grid;
-    gap: 10px;
+  .switcher button[aria-pressed='true'],
+  .switcher button:hover {
+    color: #fff;
   }
-  button:first-child {
-    background: #213abf;
-    border-color: transparent;
+  .switcher i {
+    position: absolute;
+    bottom: -1px;
+    height: 2px;
+    width: 33.333%;
+    background: #98b5ff;
+    box-shadow: 0 0 16px #809aff;
+    transition: transform 0.5s var(--ease-expo);
+    transform: translateX(var(--offset, 0));
+  }
+  .story {
+    align-self: start;
+    margin-top: clamp(22px, 2.25vw, 54px);
+  }
+  .story h3 {
+    font-size: clamp(38px, 3.92vw, 85px);
+    line-height: 1.01;
+    font-weight: 560;
+    letter-spacing: -0.05em;
     color: white;
   }
-  button:hover {
-    transform: translateY(-2px);
-    background: #d7e1ff;
+  .story p {
+    font-size: clamp(17px, 1.38vw, 30px);
+    margin-top: 1em;
+    line-height: 1.48;
+    max-width: 36ch;
+    color: #d1d9f7;
+    min-height: 4.45em;
+    text-wrap: pretty;
   }
-  button:first-child:hover {
-    background: #172992;
+  .story div:not([hidden]) {
+    animation: focus-text 0.53s var(--ease-expo);
   }
-  button:focus-visible,
-  textarea:focus-visible {
-    outline-color: #2f48ca;
-  }
-  form,
-  .done {
-    font-size: clamp(15px, 2.7cqw, 20px);
-    line-height: 1.4;
-  }
-  form div {
-    display: grid;
-    gap: 6px;
-  }
-  .done p {
-    overflow-wrap: anywhere;
-    max-height: 8em;
-    overflow: auto;
-  }
-  textarea {
-    background: white;
-    border: 1px solid #9aabcf;
-    padding: 9px;
-    font: inherit;
-    color: inherit;
-    border-radius: 9px;
-    resize: vertical;
-    width: 100%;
-    font-size: 16px;
-  }
-  footer {
-    padding: 0 5cqw 3cqw;
-    text-align: center;
-    line-height: 1.4;
-  }
-  @supports (animation-timeline: view()) {
-    #demo {
-      animation: present linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 95%;
+  @keyframes focus-text {
+    from {
+      opacity: 0.25;
+      transform: translateY(9px);
     }
-    @keyframes present {
+  }
+  .display {
+    grid-area: 1 / 2 / 5 / 3;
+    min-width: 0;
+    align-self: center;
+    perspective: 1600px;
+  }
+  .screen {
+    display: grid;
+    position: relative;
+    background: #12172b;
+    border-radius: clamp(14px, 1.5vw, 32px);
+    border: 1px solid #b6cbff9c;
+    padding: clamp(4px, 0.45vw, 10px);
+    box-shadow:
+      0 48px 95px -22px #000b,
+      0 0 45px #526fff4d,
+      inset 0 0 3px 1px #8296f959;
+    overflow: hidden;
+    cursor: zoom-in;
+  }
+  picture {
+    min-width: 0;
+    grid-area: 1/1;
+    opacity: 0;
+    transform: translateY(2%) scale(0.987);
+    transition:
+      opacity 0.29s,
+      transform 0.6s var(--ease-expo);
+    overflow: hidden;
+    border-radius: clamp(10px, 1.1vw, 22px);
+  }
+  picture.selected {
+    opacity: 1;
+    transform: none;
+    z-index: 1;
+  }
+  picture img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 122/79;
+  }
+  .caption,
+  .caption a,
+  .actions,
+  [data-compare] {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .caption {
+    justify-content: space-between;
+    font-size: clamp(13px, 1.02vw, 22px);
+    color: #c7d1f8;
+    padding: 6px 4px 0;
+  }
+  .caption a,
+  [data-compare] {
+    text-decoration: none;
+    min-height: 44px;
+    color: #f5f7ff;
+  }
+  .caption a:hover,
+  [data-compare]:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .actions {
+    align-self: start;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    margin-top: clamp(22px, 2.4vw, 54px);
+  }
+  .actions a {
+    font-size: clamp(15px, 1.14vw, 24px);
+  }
+  .action-primary {
+    border: 0;
+    padding-inline: clamp(16px, 1.4vw, 36px);
+  }
+  @media (min-width: 961px) and (max-width: 1170px) {
+    section {
+      padding-inline: 3vw;
+    }
+    .product {
+      column-gap: 3vw;
+      grid-template-columns: 34fr 60fr;
+    }
+    .actions {
+      gap: 4px 12px;
+    }
+    .actions a {
+      font-size: 14px;
+    }
+    .story p {
+      font-size: 16px;
+    }
+  }
+  @media (max-width: 960px) {
+    section {
+      padding: 54px 5vw 44px;
+      background: radial-gradient(ellipse 88% 49% at 71% 60%, #293dde, #0e1c6a 54%, transparent), #070916;
+    }
+    .product {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    h2,
+    .switcher,
+    .actions {
+      align-self: center;
+    }
+    h2 {
+      margin-bottom: 18px;
+    }
+    .story {
+      margin-top: 18px;
+      text-align: center;
+      align-self: center;
+    }
+    .story h3 {
+      font-size: clamp(30px, 5vw, 46px);
+    }
+    .story br {
+      display: none;
+    }
+    .story p {
+      margin: 10px auto 0;
+      max-width: 50ch;
+      min-height: 3em;
+      font-size: 16px;
+    }
+    .switcher {
+      max-width: 440px;
+    }
+    .switcher button {
+      padding: 0 0 6px;
+      min-height: 44px;
+    }
+    .actions {
+      margin-top: 18px;
+      gap: 18px;
+      justify-content: center;
+    }
+    .display {
+      width: 100%;
+      margin-top: 24px;
+    }
+    .caption {
+      padding-top: 2px;
+    }
+  }
+  @media (max-width: 620px) {
+    .display {
+      width: 100%;
+      max-width: 390px;
+    }
+    .screen {
+      border-radius: 28px;
+      padding: 5px;
+      width: min(100%, max(270px, 38svh));
+      margin: auto;
+    }
+    picture {
+      border-radius: 22px;
+    }
+    picture img {
+      aspect-ratio: 39/77;
+    }
+    .story h3 {
+      font-size: clamp(22px, 6.5vw, 36px);
+    }
+    .story p {
+      min-height: 4.32em;
+      line-height: 1.44;
+    }
+    .caption {
+      justify-content: center;
+      font-size: 13px;
+      margin-top: 14px;
+    }
+    .caption a {
+      display: none;
+    }
+    .actions a {
+      font-size: 14px;
+    }
+    .actions {
+      gap: 12px;
+    }
+    .actions .action-primary {
+      padding-inline: 16px;
+      min-height: 46px;
+      gap: 6px;
+    }
+    .light {
+      inset: 32% -70% 6% -76%;
+    }
+  }
+  @media (max-width: 360px) {
+    .actions a {
+      font-size: 13px;
+    }
+    .actions .action-primary {
+      padding-inline: 12px;
+    }
+    .actions {
+      gap: 8px;
+    }
+    .story p {
+      font-size: 15px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .product.in .screen {
+      animation: unfold 1.2s var(--ease-expo) both;
+    }
+    @keyframes unfold {
       from {
-        transform: rotateX(16deg) rotateY(-13deg) translateY(6%) scale(0.91);
+        transform: translateY(8%) rotateX(13deg) rotateY(-9deg) scale(0.91);
+        opacity: 0.3;
       }
       to {
         transform: none;
+        opacity: 1;
+      }
+    }
+    section:has(.in) .light svg {
+      animation: sweep 2.2s var(--ease-expo) both;
+    }
+    @keyframes sweep {
+      from {
+        transform: translate(8%, 16%) skewY(12deg);
+        opacity: 0;
       }
     }
   }
-  @media (max-width: 890px) {
-    section {
-      grid-template-columns: 1fr;
-      gap: 26px;
-      background: linear-gradient(160deg, #14268b, #3149d2 56%, #162faa);
-    }
-    .stage {
-      grid-area: auto;
-      max-width: 630px;
-      width: 100%;
-      justify-self: center;
-    }
-    .pitch p {
-      max-width: 58ch;
-    }
-    h2 {
-      font-size: clamp(38px, 9.6vw, 65px);
-      margin: 21px 0 14px;
-    }
-    .cta {
-      align-items: center;
-      gap: 6px;
-    }
-  }
-  @container (max-width:475px) {
-    .preview {
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      gap: 15px;
-    }
-    .piece {
-      width: 74%;
-      max-width: 260px;
-    }
-    [data-format='story'] .piece {
-      width: 51%;
-    }
-    [data-format='site'] .piece {
-      width: 100%;
-      max-width: none;
-    }
-    .decision > div:first-child {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-direction: row-reverse;
-      margin-bottom: 14px;
-    }
-    h3 {
-      font-size: 20px;
-      margin: 0;
-    }
-    .review,
-    form div {
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
-    button {
-      padding: 11px 5px;
-      font-size: 14px;
-      gap: 3px;
-    }
-    header {
-      gap: 8px;
-    }
-  }
-  @media (max-width: 365px) {
-    .flag:before,
-    button svg {
-      display: none;
-    }
-    .cta a {
-      font-size: 14px;
-    }
-    header p {
-      display: none;
-    }
-  }
 </style>
-<script>
-  const root = document.querySelector<HTMLElement>('#demo')!;
-  const flag = root.querySelector('.flag')!;
-  const form = root.querySelector('form')!;
-  const message = form.querySelector('textarea')!;
-  const review = root.querySelector<HTMLElement>('.review')!;
-  const done = root.querySelector<HTMLElement>('.done')!;
-  const approve = root.querySelector<HTMLButtonElement>('[data-approve]')!;
-  const undo = root.querySelector<HTMLButtonElement>('[data-undo]')!;
-  function change(status: 'review' | 'edit' | 'approved' | 'adjusted', focus = true) {
-    root.dataset.status = status;
-    flag.textContent = {
-      review: 'Em revisão',
-      edit: 'Em revisão',
-      approved: 'Aprovado',
-      adjusted: 'Em ajuste',
-    }[status];
-    form.hidden = status !== 'edit';
-    review.hidden = status !== 'review';
-    done.hidden = status === 'edit' || status === 'review';
-    done.querySelector('p')!.textContent =
-      status === 'approved'
-        ? 'Peça aprovada. A versão final já pode seguir para entrega.'
-        : message.value.trim();
-    if (focus)
-      (status === 'edit' ? message : status === 'review' ? approve : undo).focus({ preventScroll: true });
-  }
-  approve.onclick = () => change('approved');
-  root.querySelector<HTMLButtonElement>('[data-adjust]')!.onclick = () => change('edit');
-  root.querySelector<HTMLButtonElement>('[data-back]')!.onclick = () => change('review');
-  undo.onclick = () => {
-    form.reset();
-    change('review');
-  };
-  form.onsubmit = (e) => {
-    e.preventDefault();
-    if (message.value.trim()) change('adjusted');
-    else {
-      message.value = '';
-      message.reportValidity();
-    }
-  };
-  root.addEventListener('format-change', () => {
-    form.reset();
-    change('review', false);
-  });
-  document.querySelector<HTMLAnchorElement>('[data-compare]')!.onclick = () => {
-    const compare = document.querySelector<HTMLDetailsElement>('.compare-plans')!;
-    compare.open = true;
-  };
-</script>

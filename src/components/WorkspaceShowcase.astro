@@ -1,160 +1,172 @@
----
-import { Image, getImage } from 'astro:assets';
-import overviewDesktop from '../assets/workspace/overview-desktop.png';
-import overviewMobile from '../assets/workspace/overview-mobile.png';
-import designDesktop from '../assets/workspace/design-desktop.png';
-import designMobile from '../assets/workspace/design-mobile.png';
-import resultsDesktop from '../assets/workspace/results-desktop.png';
-import resultsMobile from '../assets/workspace/results-mobile.png';
-const views = await Promise.all(
-  [
-    {
-      label: 'Produção',
-      title: 'Acompanhe o pedido',
-      text: 'Veja o que está em produção e o que depende de uma resposta sua.',
-      desktop: overviewDesktop,
-      mobile: overviewMobile,
-    },
-    {
-      label: 'Revisão',
-      title: 'Revise cada peça',
-      text: 'Abra a criação, peça um ajuste ou aprove a versão que vai ao ar.',
-      desktop: designDesktop,
-      mobile: designMobile,
-    },
-    {
-      label: 'Resultados',
-      title: 'Veja como chegam ao site',
-      text: 'Consulte cliques e buscas que levam as pessoas até sua marca.',
-      desktop: resultsDesktop,
-      mobile: resultsMobile,
-    },
-  ].map(async (v) => ({ ...v, small: await getImage({ src: v.mobile, format: 'webp', quality: 90 }) })),
-);
----
-
-<button class="inspect" aria-haspopup="dialog">
-  Explorar telas do aplicativo
-</button>
-<dialog aria-label="Telas de demonstração do BRNZ Workspace" data-lenis-prevent>
+<dialog aria-label="Demonstração interativa do BRNZ Workspace" data-lenis-prevent>
   <header>
-    <strong>BRNZ Workspace</strong>
+    <span>
+      Demonstração <small>· Alterações temporárias</small>
+    </span>
     <form method="dialog">
-      <button>Fechar</button>
+      <button type="submit">
+        Fechar
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          aria-hidden="true"
+        >
+          <path d="m4 4 12 12M4 16 16 4" />
+        </svg>
+      </button>
     </form>
   </header>
-  <nav aria-label="Telas do aplicativo">
-    {views.map((v, i) => (
-      <button aria-pressed={i === 0 ? 'true' : 'false'}>{v.label}</button>
-    ))}
-  </nav>
-  {views.map((v, i) => (
-    <figure hidden={i !== 0}>
-      <figcaption>{v.text} Dados de demonstração.</figcaption>
-      <picture>
-        <source media="(max-width:640px)" srcset={v.small.src} />
-        <Image src={v.desktop} alt={v.title} width={1280} quality={86} loading="lazy" />
-      </picture>
-    </figure>
-  ))}
+  <div class="session"></div>
 </dialog>
 <style>
-  button {
-    background: none;
-    cursor: pointer;
-    min-height: 44px;
-    padding: 8px 3px;
-    border: none;
-    font-size: clamp(15px, 1.12vw, 22px);
-    color: inherit;
-  }
-  .inspect {
-    text-decoration: underline;
-    text-underline-offset: 5px;
-  }
-  .inspect:hover {
-    color: #c2d8ff;
-  }
   dialog {
-    background: #0a0d1d;
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    background: #101521;
     color: white;
-    max-width: 94vw;
-    width: 1140px;
-    max-height: 95dvh;
-    overscroll-behavior: contain;
-    border: 1px solid #ffffff42;
     padding: 0;
-    margin: auto;
-    border-radius: 14px;
+    margin: 0;
+    border: 0;
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+  dialog[open] {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    animation: open-session 0.4s var(--ease-expo) both;
   }
   dialog::backdrop {
-    background: #010313de;
+    background: #070916;
+  }
+  @keyframes open-session {
+    from {
+      transform: scale(0.97);
+      opacity: 0.35;
+    }
   }
   header,
-  nav {
+  button {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: 4px 4%;
-    background: #151935;
+    gap: 6px;
   }
   header {
-    position: sticky;
-    top: 0;
+    justify-content: space-between;
+    background: #070a16;
+    padding: max(2px, env(safe-area-inset-top)) max(4vw, env(safe-area-inset-right)) 2px
+      max(4vw, env(safe-area-inset-left));
+    font-size: clamp(13px, 1.2vw, 18px);
+    font-weight: 500;
+    border-bottom: 1px solid #334063;
   }
-  nav {
-    justify-content: start;
-    gap: 4%;
+  small {
+    color: #c6cde7;
+    font: inherit;
+    font-weight: 400;
   }
-  nav button {
-    border-bottom: 2px solid transparent;
-    color: #abb8df;
+  button {
+    border: none;
+    cursor: pointer;
+    background: none;
+    min-height: 44px;
+    padding: 0 4px;
   }
-  nav button[aria-pressed='true'] {
-    color: white;
-    border-color: #9cbaff;
+  button:hover {
+    color: #b3c3ff;
   }
-  figcaption {
-    font-size: 15px;
-    padding: 14px 4%;
+  .session {
+    min-height: 0;
+    display: grid;
+    position: relative;
   }
-  img {
-    width: auto;
+  .session:empty::before {
+    content: 'Abrindo Workspace…';
     margin: auto;
-    max-height: 69dvh;
   }
-  @media (max-width: 640px) {
-    img {
-      max-height: none;
-      width: 100%;
-    }
-    nav {
-      justify-content: space-between;
-      gap: 0;
-    }
-    nav button {
-      font-size: 14px;
-    }
+  .session :global(iframe) {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
   }
   :global(html:has(#workspace dialog[open])) {
     overflow: hidden;
   }
+  @media (max-width: 360px) {
+    small {
+      display: none;
+    }
+  }
 </style>
 <script>
-  const popup = document.querySelector<HTMLDialogElement>('#workspace dialog')!;
-  const controls = popup.querySelectorAll<HTMLButtonElement>('nav button');
-  const screens = popup.querySelectorAll('figure');
-  document.querySelector<HTMLButtonElement>('#workspace .inspect')!.onclick = () => {
-    popup.showModal();
-    popup.scrollTop = 0;
+  const root = document.querySelector<HTMLElement>('#workspace')!;
+  const product = root.querySelector<HTMLElement>('.product')!;
+  const pop = root.querySelector<HTMLDialogElement>('dialog')!;
+  const controls = root.querySelectorAll<HTMLButtonElement>('[data-view]');
+  const frames = root.querySelectorAll('picture');
+  const launchers = root.querySelectorAll<HTMLAnchorElement>('[data-explore]');
+  const slot = root.querySelector<HTMLElement>('.session')!;
+  const destination = new URL(launchers[0].href);
+  const intro = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    product.classList.add('in');
+    intro.disconnect();
+  });
+  intro.observe(product);
+
+  controls.forEach((button, index) => {
+    button.onclick = () => {
+      controls.forEach((other, j) => {
+        other.setAttribute('aria-pressed', String(index === j));
+        document.getElementById(other.getAttribute('aria-controls')!)!.hidden = j !== index;
+        frames[j].classList.toggle('selected', j === index);
+        frames[j].setAttribute('aria-hidden', String(j !== index));
+      });
+      product.style.setProperty('--offset', index * 100 + '%');
+      destination.searchParams.set('tela', button.dataset.view!);
+      launchers.forEach((anchor) => {
+        anchor.href = destination.href;
+      });
+    };
+  });
+
+  function escape(e: KeyboardEvent) {
+    if (
+      e.key === 'Escape' &&
+      !e.defaultPrevented &&
+      !(e.target as Element)?.ownerDocument?.querySelector('dialog[open], :popover-open')
+    )
+      pop.close();
+  }
+  launchers.forEach((link) => {
+    link.onclick = (event) => {
+      if (
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey ||
+        event.shiftKey ||
+        typeof pop.showModal !== 'function'
+      )
+        return;
+      event.preventDefault();
+      const frame = document.createElement('iframe');
+      frame.title = 'BRNZ Workspace com dados de exemplo';
+      frame.src = link.href;
+      frame.onload = () => frame.contentWindow?.addEventListener('keydown', escape);
+      slot.replaceChildren(frame);
+      pop.showModal();
+    };
+  });
+  pop.onclose = () => slot.replaceChildren();
+  root.querySelector<HTMLAnchorElement>('[data-compare]')!.onclick = () => {
+    document.querySelector<HTMLDetailsElement>('#comparar')!.open = true;
   };
-  controls.forEach(
-    (btn, i) =>
-      (btn.onclick = () => {
-        controls.forEach((other, j) => {
-          other.setAttribute('aria-pressed', String(i === j));
-          screens[j].hidden = i !== j;
-        });
-      }),
-  );
 </script>

@@ -32,11 +32,11 @@ export const projects = [
       ],
       [
         'A revisão',
-        'Na área de design, a peça em revisão fica junto das ações de aprovação e ajuste. No celular, o conteúdo ocupa a largura da tela para deixar os detalhes visíveis.',
+        'Alterne entre a proposta anterior e a atual. O histórico mostra quem pediu o ajuste e qual versão voltou para aprovação.',
       ],
       [
         'O acompanhamento',
-        'A área de resultados separa o acompanhamento do site das tarefas de produção. Na página inicial, experimente revisar uma peça ou abra as telas de demonstração para conhecer o fluxo inteiro.',
+        'No painel, os cliques que vieram do Google aparecem junto das entregas. Em Busca, você pode trocar o período, consultar as pesquisas e exportar os dados de exemplo.',
       ],
     ],
     credits: 'Produto próprio da BRNZ. Interface para computador e celular.',

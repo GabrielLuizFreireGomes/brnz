@@ -48,11 +48,13 @@ export function pieceRow(
       <span class="row-main">
         <strong>${p.title}</strong>
         <small
-          >${opts.client
-            ? `${db().clients.find((x) => x.id === p.clientId)?.name} · `
-            : ""}${metaBy(p)}${late
-            ? html` · <span class="late">atrasada</span>`
-            : ""}</small
+          >${
+            opts.client
+              ? `${db().clients.find((x) => x.id === p.clientId)?.name} · `
+              : ""
+          }${metaBy(p)}${
+            late ? html` · <span class="late">atrasada</span>` : ""
+          }</small
         >
         ${stageHint(p.stage, c.staff)}
       </span>
@@ -82,130 +84,192 @@ export function pieceDetail(p: Piece | undefined, c: Ctx, module: string) {
     );
   const canDecide = !c.staff && p.stage === "aprovacao";
   const image = artworkFor(p);
-  const imageExtension =
-    image?.match(/\.svg(?:\?|$)/) || image?.startsWith("data:image/svg+xml")
+  const imageExtension = image?.match(/\.webp(?:\?|$)/)
+    ? "webp"
+    : image?.match(/\.svg(?:\?|$)/) || image?.startsWith("data:image/svg+xml")
       ? "svg"
       : image?.startsWith("data:image/png")
         ? "png"
         : "jpg";
   return html` <a class="back" href="${href(module)}">${icon("back")}Voltar</a>
     <article class="detail">
-      <div class="detail-media">${thumb(p, "thumb--xl")}</div>
+      <div class="proof">
+        <div class="detail-media">
+          ${thumb(p, "thumb--xl")}
+          ${p.previousImage ? html`<img class="previous-image" hidden src="${p.previousImage}" alt="Versão anterior de ${p.title}" />` : ""}
+          ${
+            image
+              ? html`<a
+                  class="asset-download"
+                  title="Baixar imagem"
+                  aria-label="Baixar imagem da versão atual"
+                  href="${image}"
+                  download="${p.title.replace(
+                    /[^a-zA-Z0-9-]/g,
+                    "-",
+                  )}.${imageExtension}"
+                  >${icon("download")}</a
+                >`
+              : ""
+          }
+        </div>
+        ${
+          p.previousImage
+            ? html`<div
+                class="version-switch"
+                role="group"
+                aria-label="Comparar versões"
+              >
+                <button
+                  type="button"
+                  data-version-view="past"
+                  aria-pressed="false"
+                >
+                  V${(p.revision ?? 2) - 1} · Anterior
+                </button>
+                <button
+                  type="button"
+                  data-version-view="current"
+                  aria-pressed="true"
+                >
+                  V${p.revision ?? 2} · Atual
+                </button>
+              </div>`
+            : ""
+        }
+      </div>
       <div class="detail-info">
+        <p class="old-copy" role="status" hidden>
+          Você está vendo a versão anterior. Volte à atual para revisar.
+        </p>
         <div class="detail-pills">
+          <span class="revision">Versão ${p.revision ?? 1}</span>
           ${stagePill(p.stage, c.staff)}<span class="pill pill--mute"
             >${kindLabel[p.kind]}</span
           >
         </div>
         <h2 class="detail-title">${p.title}</h2>
-        <p class="muted">
-          Entrega ${relDay(p.due)} · feita por ${userById(p.by)?.name ?? "brnz"}
-        </p>
-        ${image
-          ? html`<a
-              class="btn btn--ghost btn--sm asset-download"
-              href="${image}"
-              download="${p.title.replace(
-                /[^a-zA-Z0-9-]/g,
-                "-",
-              )}.${imageExtension}"
-              >${icon("download")}Baixar imagem</a
-            >`
-          : ""}
-        ${p.note && p.stage === "ajuste"
-          ? html`<p class="callout"><strong>Ajuste pedido</strong>${p.note}</p>`
-          : ""}
-        ${canDecide
-          ? html` <div class="decide">
-                <button class="btn" type="button" data-approve>
-                  ${icon("check")}Aprovar
-                </button>
-                <button class="btn btn--ghost" type="button" data-ask>
-                  Pedir ajuste
-                </button>
-              </div>
-              <form class="form ask" data-ask-form hidden>
-                <label class="field"
-                  ><span>O que precisa mudar?</span>
-                  <textarea
-                    name="note"
-                    rows="3"
-                    required
-                    data-keep="ask-${p.id}"
-                    placeholder="Ex.: trocar a foto da segunda lâmina"
-                  ></textarea>
-                </label>
-                <div class="decide">
-                  <button class="btn" type="submit">Enviar pedido</button
-                  ><button class="btn btn--ghost" type="button" data-ask-cancel>
-                    Cancelar
+        <div class="detail-author">
+          ${avatar(p.by)}<span
+            ><strong>${userById(p.by)?.name ?? "BRNZ"}</strong>
+            <small
+              >${p.stage === "publicado" ? "Publicação " + when(p.publishedAt ?? p.updatedAt) : "Entrega " + relDay(p.due)}</small
+            ></span
+          >
+        </div>
+        ${p.stage === "aprovado" ? html`<p class="detail-approved">${icon("check")}Versão ${p.revision ?? 1} aprovada</p>` : ""}
+        ${
+          p.note && p.stage === "ajuste"
+            ? html`<p class="callout">
+                <strong>Ajuste pedido</strong>${p.note}
+              </p>`
+            : ""
+        }
+        ${
+          canDecide
+            ? html` <div class="decide">
+                  <button class="btn" type="button" data-approve>
+                    ${icon("check")}Aprovar
+                  </button>
+                  <button class="btn btn--ghost" type="button" data-ask>
+                    Pedir ajuste
                   </button>
                 </div>
-              </form>`
-          : ""}
-        ${c.staff
-          ? html` <div class="staff-tools">
-              <label class="field"
-                ><span>Etapa</span>
-                <select data-stage>
-                  ${stageOrder.map(
-                    (s) =>
-                      html`<option
-                        value="${s}"
-                        ${s === p.stage ? "selected" : ""}
-                      >
-                        ${stageLabelStaff[s]}
-                      </option>`,
-                  )}
-                </select></label
-              >
-              <label class="btn btn--ghost file-btn"
-                >${icon("upload")}Subir versão nova<input
-                  type="file"
-                  accept="image/*"
-                  data-version
-                  hidden
-              /></label>
-            </div>`
-          : ""}
-        ${p.metrics
-          ? html`<h3 class="h3">Resultado</h3>
-              ${metricRow(p.metrics)}`
-          : ""}
-        ${c.staff && p.stage === "publicado"
-          ? html`<details class="metrics-editor">
-              <summary>Editar métricas de demonstração</summary>
-              <form class="form" data-metrics>
-                <div class="field-row">
-                  ${(
-                    ["alcance", "curtidas", "comentarios", "salvos"] as const
-                  ).map(
-                    (key) =>
-                      html`<label class="field"
-                        ><span
-                          >${{
-                            alcance: "Alcance",
-                            curtidas: "Curtidas",
-                            comentarios: "Comentários",
-                            salvos: "Salvos",
-                          }[key]}</span
-                        ><input
-                          type="number"
-                          name="${key}"
-                          min="0"
-                          max="999999999"
-                          step="1"
-                          value="${p.metrics?.[key] ?? 0}"
-                          required
-                      /></label>`,
-                  )}
-                </div>
-                <button class="btn btn--sm" type="submit">
-                  Salvar métricas
-                </button>
-              </form>
-            </details>`
-          : ""}
+                <form class="form ask" data-ask-form hidden>
+                  <label class="field"
+                    ><span>O que precisa mudar?</span>
+                    <textarea
+                      name="note"
+                      rows="3"
+                      required
+                      data-keep="ask-${p.id}"
+                      placeholder="Ex.: trocar a foto da segunda lâmina"
+                    ></textarea>
+                  </label>
+                  <div class="decide">
+                    <button class="btn" type="submit">Enviar pedido</button
+                    ><button
+                      class="btn btn--ghost"
+                      type="button"
+                      data-ask-cancel
+                    >
+                      Cancelar
+                    </button>
+                  </div>
+                </form>`
+            : ""
+        }
+        ${
+          c.staff
+            ? html` <div class="staff-tools">
+                <label class="field"
+                  ><span>Etapa</span>
+                  <select data-stage>
+                    ${stageOrder.map(
+                      (s) =>
+                        html`<option
+                          value="${s}"
+                          ${s === p.stage ? "selected" : ""}
+                        >
+                          ${stageLabelStaff[s]}
+                        </option>`,
+                    )}
+                  </select></label
+                >
+                <label class="btn btn--ghost file-btn"
+                  >${icon("upload")}Subir versão nova<input
+                    type="file"
+                    accept="image/*"
+                    data-version
+                    hidden
+                /></label>
+              </div>`
+            : ""
+        }
+        ${
+          p.metrics
+            ? html`<h3 class="h3">Resultado</h3>
+                ${metricRow(p.metrics)}`
+            : ""
+        }
+        ${
+          c.staff && p.stage === "publicado"
+            ? html`<details class="metrics-editor">
+                <summary>Editar métricas de demonstração</summary>
+                <form class="form" data-metrics>
+                  <div class="field-row">
+                    ${(
+                      ["alcance", "curtidas", "comentarios", "salvos"] as const
+                    ).map(
+                      (key) =>
+                        html`<label class="field"
+                          ><span
+                            >${
+                              {
+                                alcance: "Alcance",
+                                curtidas: "Curtidas",
+                                comentarios: "Comentários",
+                                salvos: "Salvos",
+                              }[key]
+                            }</span
+                          ><input
+                            type="number"
+                            name="${key}"
+                            min="0"
+                            max="999999999"
+                            step="1"
+                            value="${p.metrics?.[key] ?? 0}"
+                            required
+                        /></label>`,
+                    )}
+                  </div>
+                  <button class="btn btn--sm" type="submit">
+                    Salvar métricas
+                  </button>
+                </form>
+              </details>`
+            : ""
+        }
 
         <h3 class="h3">Histórico</h3>
         <ol class="timeline">
@@ -223,9 +287,21 @@ export function pieceDetail(p: Piece | undefined, c: Ctx, module: string) {
 
 export function mountDetail(root: HTMLElement, c: Ctx, p: Piece | undefined) {
   if (!p || p.clientId !== c.client.id) return;
+  on(root, "click", "[data-version-view]", (button) => {
+    const previous = button.dataset.versionView === "past";
+    const detail = root.querySelector<HTMLElement>(".detail")!;
+    detail.classList.toggle("reading-previous", previous);
+    detail
+      .querySelectorAll("[data-version-view]")
+      .forEach((item) =>
+        item.setAttribute("aria-pressed", String(button === item)),
+      );
+    detail.querySelector<HTMLElement>(".previous-image")!.hidden = !previous;
+    detail.querySelector<HTMLElement>(".old-copy")!.hidden = !previous;
+  });
   on(root, "click", "[data-approve]", () => {
     approve(p.id, c.user.id);
-    c.toast("Aprovado. O time já foi avisado.");
+    c.toast("Aprovação registrada no histórico.");
   });
   on(root, "click", "[data-ask]", () => {
     const f = root.querySelector<HTMLFormElement>("[data-ask-form]")!;
@@ -234,15 +310,21 @@ export function mountDetail(root: HTMLElement, c: Ctx, p: Piece | undefined) {
   });
   on(root, "click", "[data-ask-cancel]", () => {
     root.querySelector<HTMLFormElement>("[data-ask-form]")!.hidden = true;
+    root.querySelector<HTMLButtonElement>("[data-ask]")!.focus();
   });
   on<SubmitEvent>(root, "submit", "[data-ask-form]", (f, e) => {
     e.preventDefault();
     const note = String(
       new FormData(f as HTMLFormElement).get("note") ?? "",
     ).trim();
-    if (!note) return f.querySelector("textarea")!.focus();
+    if (!note) {
+      const field = f.querySelector("textarea")!;
+      field.value = "";
+      field.reportValidity();
+      return;
+    }
     askChanges(p.id, c.user.id, note);
-    c.toast("Pedido de ajuste enviado.");
+    c.toast("Ajuste registrado na conversa.");
   });
   on(root, "change", "[data-stage]", (el) => {
     setStage(p.id, c.user.id, (el as HTMLSelectElement).value as Stage);
@@ -269,19 +351,24 @@ export function mountDetail(root: HTMLElement, c: Ctx, p: Piece | undefined) {
       c.toast((error as Error).message);
       return;
     }
-    upload(
-      {
-        pieceId: p.id,
-        clientId: p.clientId,
-        area: p.area,
-        kind: p.kind,
-        title: p.title,
-        due: p.due,
-        image,
-      },
-      c.user.id,
-    );
-    c.toast(`Versão nova enviada para ${c.client.name}.`);
+    try {
+      upload(
+        {
+          pieceId: p.id,
+          clientId: p.clientId,
+          area: p.area,
+          kind: p.kind,
+          title: p.title,
+          due: p.due,
+          image,
+        },
+        c.user.id,
+      );
+      c.toast(`Versão nova enviada para ${c.client.name}.`);
+    } catch (error) {
+      c.toast((error as Error).message);
+      (el as HTMLInputElement).value = "";
+    }
   });
 }
 

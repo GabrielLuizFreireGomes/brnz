@@ -1,6 +1,7 @@
 // O que cada pessoa pode fazer com as peças, os pedidos e a conversa. Toda mudança fica registrada no histórico da peça.
 import { db, mutate, nowIso, uid, userById, type Piece, type PieceKind, type Stage } from './db';
 import { authorize } from './workflows';
+import { artworkFor } from '../ui/demo-artwork';
 
 function pieceAccess(id: string, by: string, staffOnly = false) {
   const p = db().pieces.find((p) => p.id === id);
@@ -28,7 +29,7 @@ export function approve(pieceId: string, by: string) {
     const p = d.pieces.find((x) => x.id === pieceId);
     if (!p) return;
     p.stage = 'aprovado';
-    log(p, by, `${firstName(by)} aprovou`);
+    log(p, by, `${firstName(by)} aprovou a versão ${p.revision ?? 1}.`);
     say(p.clientId, by, `Aprovado: ${p.title}.`);
   });
 }
@@ -41,7 +42,7 @@ export function askChanges(pieceId: string, by: string, note: string) {
     if (!p) return;
     p.stage = 'ajuste';
     p.note = note;
-    log(p, by, `${firstName(by)} pediu ajuste: ${note}`);
+    log(p, by, `${firstName(by)} pediu um ajuste na versão ${p.revision ?? 1}. ${note}`);
     say(p.clientId, by, `Ajuste em “${p.title}”: ${note}`);
   });
 }
@@ -77,10 +78,15 @@ export function upload(input: { pieceId?: string; clientId: string; area: Piece[
   mutate((d) => {
     const existing = d.pieces.find((x) => x.id === input.pieceId);
     if (existing) {
-      if (input.image) existing.image = input.image;
+      if (!input.image) throw new Error('Escolha a imagem da nova versão.');
+      // Só a imagem imediatamente anterior é mantida. O histórico textual continua completo.
+      existing.previousImage = artworkFor(existing);
+      existing.image = input.image;
+      existing.by = by;
       existing.stage = 'aprovacao';
       existing.note = undefined;
-      log(existing, by, `${firstName(by)} subiu uma versão nova`);
+      existing.revision = (existing.revision ?? 1) + 1;
+      log(existing, by, `${firstName(by)} enviou a versão ${existing.revision}.`);
       say(existing.clientId, by, `Versão nova de “${existing.title}” esperando seu ok.`);
       return;
     }

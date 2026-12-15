@@ -4,15 +4,7 @@ import { money, num, relDay, when, isPast } from "../core/format";
 import { can, planName } from "../core/access";
 import { clientById, db, unreadFor, userById, type Piece } from "../data/db";
 import type { Ctx, Screen } from "../core/screen";
-import {
-  avatar,
-  empty,
-  kindLabel,
-  pill,
-  sectionHead,
-  stagePill,
-  thumb,
-} from "../ui/parts";
+import { avatar, empty, kindLabel, pill, stagePill, thumb } from "../ui/parts";
 import { icon } from "../ui/icons";
 import { reviewCard } from "../ui/review-card";
 
@@ -52,23 +44,27 @@ function nextDelivery(p: Piece | undefined, staff: boolean) {
     <div class="next-delivery-label">
       ${icon("calendar")}<span>Próxima entrega</span>
     </div>
-    ${p
-      ? html`<div class="next-delivery-body">
-            ${thumb(p)}
-            <div>
-              <strong>${p.title}</strong>
-              <p>${staff ? clientById(p.clientId)?.name : kindLabel[p.kind]}</p>
+    ${
+      p
+        ? html`<div class="next-delivery-body">
+              ${thumb(p)}
+              <div>
+                <strong>${p.title}</strong>
+                <p>
+                  ${staff ? clientById(p.clientId)?.name : kindLabel[p.kind]}
+                </p>
+              </div>
             </div>
-          </div>
-          <div class="next-delivery-foot">
-            <span>${relDay(p.due)}</span>${openButton(
-              p,
-              html`Ver projeto ${icon("arrow")}`,
-              "text-action",
-            )}
-          </div>`
-      : html`<strong>Tudo em dia.</strong>
-          <p>Sem entregas agendadas.</p>`}
+            <div class="next-delivery-foot">
+              <span>${relDay(p.due)}</span>${openButton(
+                p,
+                html`Ver projeto ${icon("arrow")}`,
+                "text-action",
+              )}
+            </div>`
+        : html`<strong>Tudo em dia.</strong>
+            <p>Sem entregas agendadas.</p>`
+    }
   </section>`;
 }
 
@@ -116,20 +112,22 @@ function studio(c: Ctx) {
         ><span>Clientes ativos</span><strong>${d.clients.length}</strong>${icon(
           "users",
         )}</a
-      >${c.user.role === "admin"
-        ? html`<div>
-              <span>Receita mensal</span
-              ><strong>${money(revenue)}</strong>${icon("card")}
-            </div>
-            <div>
-              <span>Faturas vencidas</span
-              ><strong class="${overdue.length ? "warn-text" : ""}"
-                >${overdue.length}<small
-                  >${money(overdue.reduce((s, i) => s + i.amount, 0))}</small
-                ></strong
-              >${icon("clock")}
-            </div>`
-        : ""}
+      >${
+        c.user.role === "admin"
+          ? html`<div>
+                <span>Receita mensal</span
+                ><strong>${money(revenue)}</strong>${icon("card")}
+              </div>
+              <div>
+                <span>Faturas vencidas</span
+                ><strong class="${overdue.length ? "warn-text" : ""}"
+                  >${overdue.length}<small
+                    >${money(overdue.reduce((s, i) => s + i.amount, 0))}</small
+                  ></strong
+                >${icon("clock")}
+              </div>`
+          : ""
+      }
       <div>
         <span>Entregas atrasadas</span
         ><strong>${queue.filter((p) => isPast(p.due)).length}</strong>${icon(
@@ -146,21 +144,25 @@ function studio(c: Ctx) {
             </div>
             <span>Por data de entrega</span>
           </header>
-          ${queue.length
-            ? html`<ul class="list work-list">
-                ${queue.map((p) => workRow(p, true))}
-              </ul>`
-            : empty("Produção em dia", "Os próximos projetos aparecem aqui.")}
+          ${
+            queue.length
+              ? html`<ul class="list work-list">
+                  ${queue.map((p) => workRow(p, true))}
+                </ul>`
+              : empty("Produção em dia", "Os próximos projetos aparecem aqui.")
+          }
         </section>
         <section class="work-board">
           <header class="work-board-head">
             <h2>Com os clientes <span>${approvals.length}</span></h2>
           </header>
-          ${approvals.length
-            ? html`<ul class="list work-list">
-                ${approvals.map((p) => workRow(p, true))}
-              </ul>`
-            : empty("Tudo aprovado", "Nenhuma peça aguardando aprovação.")}
+          ${
+            approvals.length
+              ? html`<ul class="list work-list">
+                  ${approvals.map((p) => workRow(p, true))}
+                </ul>`
+              : empty("Tudo aprovado", "Nenhuma peça aguardando aprovação.")
+          }
         </section>
       </div>
       <aside class="work-aside">
@@ -171,50 +173,54 @@ function studio(c: Ctx) {
               >${icon("arrow")}</a
             >
           </header>
-          ${inbox.length
-            ? html`<ul class="inbox-list">
-                ${inbox.map(
-                  ({ client, n }) =>
-                    html`<li>
-                      <button type="button" data-open="${client.id}|suporte|">
-                        <span
-                          class="inbox-monogram"
-                          style="--client-hue:${client.hue}"
-                          >${client.name
-                            .split(" ")
-                            .slice(0, 2)
-                            .map((x) => x[0])
-                            .join("")}</span
-                        ><span
-                          ><strong>${client.name}</strong
-                          ><small>Aguardando sua resposta</small></span
-                        ><span class="inbox-count">${n}</span>
-                      </button>
-                    </li>`,
-                )}
-              </ul>`
-            : html`<div class="quiet-state">
-                ${icon("check")}Todas as conversas em dia.
-              </div>`}
+          ${
+            inbox.length
+              ? html`<ul class="inbox-list">
+                  ${inbox.map(
+                    ({ client, n }) =>
+                      html`<li>
+                        <button type="button" data-open="${client.id}|suporte|">
+                          <span
+                            class="inbox-monogram"
+                            style="--client-hue:${client.hue}"
+                            >${client.name
+                              .split(" ")
+                              .slice(0, 2)
+                              .map((x) => x[0])
+                              .join("")}</span
+                          ><span
+                            ><strong>${client.name}</strong
+                            ><small>Aguardando sua resposta</small></span
+                          ><span class="inbox-count">${n}</span>
+                        </button>
+                      </li>`,
+                  )}
+                </ul>`
+              : html`<div class="quiet-state">
+                  ${icon("check")}Todas as conversas em dia.
+                </div>`
+          }
         </section>
         <section class="work-board">
           <header class="work-board-head">
             <h2>Pedidos novos <span>${requests.length}</span></h2>
           </header>
-          ${requests.length
-            ? html`<ul class="request-digest">
-                ${requests.slice(0, 4).map(
-                  (r) =>
-                    html`<li>
-                      <button type="button" data-open="${r.clientId}|design|">
-                        <small>${clientById(r.clientId)?.name}</small
-                        ><strong>${r.title}</strong
-                        ><span>Para ${relDay(r.due)}${icon("chevron")}</span>
-                      </button>
-                    </li>`,
-                )}
-              </ul>`
-            : html`<p class="quiet-state">Sem novos pedidos.</p>`}
+          ${
+            requests.length
+              ? html`<ul class="request-digest">
+                  ${requests.slice(0, 4).map(
+                    (r) =>
+                      html`<li>
+                        <button type="button" data-open="${r.clientId}|design|">
+                          <small>${clientById(r.clientId)?.name}</small
+                          ><strong>${r.title}</strong
+                          ><span>Para ${relDay(r.due)}${icon("chevron")}</span>
+                        </button>
+                      </li>`,
+                  )}
+                </ul>`
+              : html`<p class="quiet-state">Sem novos pedidos.</p>`
+          }
         </section>
         <a class="studio-help" href="${href("clientes")}"
           >${icon("plus")}Abrir área de um cliente${icon("chevron")}</a
@@ -242,109 +248,188 @@ function client(c: Ctx) {
   const seo = can(c.user.role, c.plan, "busca")
     ? db().seo.find((x) => x.clientId === c.client.id)
     : undefined;
-  return html`<div class="studio-intro">
-      <section class="studio-note studio-note--client">
-        <div class="studio-note-top">
-          <span class="studio-status"><i></i>Seu time está por aqui</span
-          ><span class="studio-note-date">${planName(c.plan)}</span>
-        </div>
-        <h2>
-          ${waiting.length
-            ? html`${waiting.length} peças prontas<br />para sua revisão.`
-            : html`Tudo aprovado.<br />Vamos ao próximo projeto.`}
-        </h2>
-        <div class="studio-note-bottom">
-          <span><strong>${queue.length}</strong> em produção</span
-          ><a href="${href("suporte")}" class="studio-note-link"
-            >Falar com o time ${icon("arrow")}</a
-          >
-        </div>
-        <div class="studio-cut" aria-hidden="true"><i></i><i></i><i></i></div>
-      </section>
-      ${nextDelivery(queue[0] ?? waiting[0], false)}
-    </div>
-    <div class="work-columns">
-      <div class="work-main">
-        <section>
-          <div class="sec-head">
-            <h2>
-              Para você aprovar
-              <span class="section-count">${waiting.length}</span>
-            </h2>
-          </div>
-          ${waiting.length
-            ? html`<div class="approval-grid">
-                ${waiting.slice(0, 4).map((p) => reviewCard(p, c.staff))}
+  const published = pieces
+    .filter((p) => p.stage === "aprovado" || p.stage === "publicado")
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const items = waiting.length ? waiting : published.slice(0, 2);
+  const series = seo?.google.series.slice(-28) ?? [];
+  const max = Math.max(1, ...series);
+  const points = series
+    .map(
+      (v, i) =>
+        `${(i * 300) / Math.max(1, series.length - 1)},${78 - (v / max) * 73}`,
+    )
+    .join(" ");
+  const sites = can(c.user.role, c.plan, "sites")
+    ? db().sites.filter(
+        (p) => p.clientId === c.client.id && p.status !== "no-ar",
+      )
+    : [];
+  return html` <div class="desk">
+    <div class="desk-main">
+      <section>
+        <header class="desk-heading">
+          <h2>
+            ${waiting.length ? "Para sua revisão" : "Últimas entregas"}
+            ${waiting.length ? html`<span>${waiting.length}</span>` : ""}
+          </h2>
+          ${can(c.user.role, c.plan, "design") ? html`<a href="${href("design")}" class="desk-link">Ver design ${icon("arrow")}</a>` : ""}
+        </header>
+        ${
+          items.length
+            ? html`<div class="desk-cards">
+                ${items.map((p) => reviewCard(p, c.staff))}
               </div>`
             : empty(
-                "Tudo aprovado",
-                "As próximas peças aparecem aqui para sua revisão.",
-              )}
-        </section>
-        <section class="work-board">
-          <header class="work-board-head">
-            <h2>Próximas entregas <span>${queue.length}</span></h2>
-          </header>
-          ${queue.length
-            ? html`<ul class="work-list list">
-                ${queue.map((p) => workRow(p, false))}
+                "Tudo em dia",
+                "Quando uma peça estiver pronta para sua revisão, ela aparece aqui.",
+              )
+        }
+      </section>
+      <section class="desk-agenda">
+        <header class="desk-heading">
+          <h2>Em produção <span>${queue.length + sites.length}</span></h2>
+        </header>
+        ${
+          queue.length + sites.length
+            ? html`<ul class="list">
+                ${queue.map(
+                  (p) =>
+                    html`<li>
+                      <a class="desk-row" href="${href(areaOf(p), p.id)}">
+                        <span class="desk-type"
+                          >${icon(p.kind === "reels" ? "play" : "pen")}</span
+                        >
+                        <span
+                          ><strong>${p.title}</strong
+                          ><small
+                            >${kindLabel[p.kind]} ·
+                            ${userById(p.by)?.name ?? "BRNZ"}</small
+                          ></span
+                        >
+                        <span class="desk-due ${isPast(p.due) ? "late" : ""}"
+                          >${p.stage === "ajuste" ? "Em ajuste" : relDay(p.due)}</span
+                        >
+                        ${icon("chevron")}
+                      </a>
+                    </li>`,
+                )}
+                ${sites.map(
+                  (site) =>
+                    html`<li>
+                      <a class="desk-row" href="${href("sites")}">
+                        <span class="desk-type">${icon("browser")}</span>
+                        <span
+                          ><strong>${site.name}</strong
+                          ><small
+                            >Site ·
+                            ${["Estrutura", "Design", "Desenvolvimento", "Revisão", "No ar"][site.step]}</small
+                          ></span
+                        >
+                        <span
+                          class="desk-progress"
+                          aria-label="Etapa ${site.step + 1} de 5"
+                        >
+                          ${[0, 1, 2, 3, 4].map((step) => html`<i class="${step <= site.step ? "reached" : ""}"></i>`)}
+                        </span>
+                        ${icon("chevron")}</a
+                      >
+                    </li>`,
+                )}
               </ul>`
-            : html`<p class="quiet-state">Nenhuma entrega pendente.</p>`}
-        </section>
-      </div>
-      <aside class="work-aside">
-        <a class="client-conversation work-board" href="${href("suporte")}"
-          ><div class="work-board-head">
-            <h2>Conversa</h2>
-            ${unread
-              ? pill(`${unread} nova${unread > 1 ? "s" : ""}`, "info")
-              : icon("arrow")}
-          </div>
-          ${last
-            ? html`<div class="conversation-preview">
-                ${avatar(last.from)}
-                <div>
-                  <strong>${userById(last.from)?.name.split(" ")[0]}</strong>
-                  <p>${last.text}</p>
-                  <small>${when(last.at)}</small>
-                </div>
-              </div>`
-            : html`<p class="quiet-state">Fale com seu time por aqui.</p>`}</a
-        >
-        <section class="work-board client-plan">
-          <header class="work-board-head">
-            <h2>Seu plano</h2>
-            ${icon("card")}
-          </header>
-          <h3>${planName(c.plan)}</h3>
-          <p>${c.client.name}</p>
-          ${can(c.user.role, c.plan, "assinatura")
-            ? html`<a class="text-action" href="${href("assinatura")}"
-                >Ver assinatura ${icon("arrow")}</a
-              >`
-            : ""}
-        </section>
-        ${seo
-          ? html`<a href="${href("busca")}" class="work-board client-plan"
-              ><header class="work-board-head">
-                <h2>Visibilidade no Google</h2>
-                ${icon("search")}
+            : html`<p class="quiet-state">Nenhuma entrega pendente.</p>`
+        }
+      </section>
+      ${
+        waiting.length && published.length
+          ? html`<section>
+              <header class="desk-heading"><h2>Últimas entregas</h2></header>
+              <ul class="list work-list">
+                ${published.slice(0, 3).map((p) => workRow(p, false))}
+              </ul>
+            </section>`
+          : ""
+      }
+    </div>
+    <aside class="desk-aside">
+      ${
+        seo
+          ? html`<a href="${href("busca")}" class="desk-graph">
+              <header>
+                <h2>Cliques no Google</h2>
+                ${icon("arrow")}
               </header>
-              <h3>${num(seo.google.series.reduce((sum, v) => sum + v, 0))}</h3>
-              <p>Cliques nos últimos 28 dias</p>
-              <span class="text-action"
-                >Ver resultados ${icon("arrow")}</span
-              ></a
-            >`
-          : ""}<a
-          class="studio-help"
-          href="${href(
-            can(c.user.role, c.plan, "design") ? "design" : "suporte",
-          )}"
-          >${icon("plus")}Pedir um design${icon("chevron")}</a
-        >
-      </aside>
-    </div>`;
+              <strong>${num(series.reduce((sum, v) => sum + v, 0))}</strong
+              ><small>Últimos 28 dias</small>
+              <svg
+                viewBox="0 0 300 90"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <defs>
+                  <linearGradient id="desk-fill" x1="0" y1="0" x2="0" y2="1">
+                    <stop
+                      offset="0%"
+                      stop-color="currentColor"
+                      stop-opacity=".46"
+                    />
+                    <stop
+                      offset="100%"
+                      stop-color="currentColor"
+                      stop-opacity="0"
+                    />
+                  </linearGradient>
+                </defs>
+                <polygon
+                  fill="url(#desk-fill)"
+                  points="0,90 ${points} 300,90"
+                />
+                <polyline
+                  points="${points}"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.6"
+                  stroke-linejoin="round"
+                  vector-effect="non-scaling-stroke"
+                  pathLength="1"
+                />
+              </svg>
+              <span>Ver buscas e páginas ${icon("chevron")}</span>
+            </a>`
+          : ""
+      }
+      <a class="desk-inbox" href="${href("suporte")}">
+        <header>
+          <h2>Conversa</h2>
+          ${unread ? pill(`${unread} nova${unread > 1 ? "s" : ""}`, "info") : icon("arrow")}
+        </header>
+        ${
+          last
+            ? html`<div class="desk-person">
+                  ${avatar(last.from)}
+                  <strong>${userById(last.from)?.name ?? "BRNZ"}</strong
+                  ><small>${when(last.at)}</small>
+                </div>
+                <p>${last.text || "Imagem"}</p>`
+            : ""
+        }
+        <span>Falar com o time ${icon("arrow")}</span>
+      </a>
+      ${
+        can(c.user.role, c.plan, "assinatura")
+          ? html`<a href="${href("assinatura")}" class="desk-plan">
+              ${icon("card")} Plano ${planName(c.plan)} ${icon("chevron")}
+            </a>`
+          : ""
+      }
+      <a
+        class="studio-help"
+        href="${href(can(c.user.role, c.plan, "design") ? "design" : "suporte")}"
+      >
+        ${icon("plus")}Pedir um design${icon("chevron")}
+      </a>
+    </aside>
+  </div>`;
 }
 
 export const inicio: Screen = {

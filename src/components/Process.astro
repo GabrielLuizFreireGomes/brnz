@@ -53,7 +53,7 @@ import Arrow from './Arrow.astro';
       No feed, os quatro retratos dividem um quadrado. O título ocupa uma faixa na base.
     </p>
     <a href="#workspace">
-      Revisar no Workspace <Arrow size={20} />
+      Conhecer o Workspace <Arrow size={20} />
     </a>
   </div>
 </section>
@@ -230,10 +230,6 @@ import Arrow from './Arrow.astro';
         formats.dataset.format = button.dataset.size;
         buttons.forEach((b) => b.setAttribute('aria-pressed', String(button === b)));
         formats.querySelector('.note p')!.textContent = hints[index];
-        const demo = document.querySelector<HTMLElement>('#demo')!;
-        demo.dataset.format = button.dataset.size;
-        demo.querySelector<HTMLElement>('[data-piece]')!.textContent = button.textContent!.trim();
-        demo.dispatchEvent(new Event('format-change'));
       }),
   );
 </script>

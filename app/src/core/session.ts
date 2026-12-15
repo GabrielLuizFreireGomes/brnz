@@ -1,3 +1,4 @@
+import { session } from '../core/storage';
 // Sessão por aba (sessionStorage): dá para abrir o admin numa aba e o cliente em outra e ver as mudanças ao vivo.
 import { db, userById, clientById, type User, type Client } from '../data/db';
 import type { PlanId } from './access';
@@ -6,12 +7,12 @@ const KEY = 'brnz:session';
 type SessionData = { userId: string; scope?: string };
 
 function read(): SessionData | null {
-  try { return JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch { return null; }
+  try { return JSON.parse(session.getItem(KEY) || 'null'); } catch { return null; }
 }
 function write(s: SessionData | null) {
   try {
-    if (s) sessionStorage.setItem(KEY, JSON.stringify(s));
-    else sessionStorage.removeItem(KEY);
+    if (s) session.setItem(KEY, JSON.stringify(s));
+    else session.removeItem(KEY);
   } catch {}
 }
 

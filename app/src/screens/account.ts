@@ -1,3 +1,4 @@
+import { local } from '../core/storage';
 import { html, on } from "../core/dom";
 import { href } from "../core/router";
 import { planName, roleLabel } from "../core/access";
@@ -368,7 +369,7 @@ ${c.user.bio ?? ""}</textarea
     });
     on(root, "click", "[data-reset]", () => {
       if (confirm("Restaurar todos os dados de exemplo deste navegador?")) {
-        localStorage.removeItem("brnz:matrix");
+        local.removeItem("brnz:matrix");
         resetDb();
         c.toast("Demonstração restaurada.");
       }

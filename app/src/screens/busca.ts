@@ -39,17 +39,17 @@ export const busca: Screen = {
       ${(Object.keys(sources) as (keyof typeof sources)[]).map((k) => html`<a href="${href('busca', `${k}-${days}`)}" ${k === src ? html`aria-current="page"` : ''}>${k === 'google' ? 'Google' : 'Bing'}</a>`)}
     </div>
 
+    <section class="panel search-trend">
+      <div class="panel-head"><h2>Cliques por dia</h2><span class="muted small">${sources[src]} · ${days} dias</span></div>
+      ${line(d.series, { label: `Cliques por dia no ${src === 'google' ? 'Google' : 'Bing'} nos últimos ${days} dias`, labels: dayLabels(days) })}
+    </section>
+
     <dl class="kpis">
-      <div><dt>Cliques</dt><dd class="fig">${num(d.clicks)}</dd><small class="${change > 0 ? 'good-text' : change < 0 ? 'warn-text' : ''}">${change > 0 ? '+' : ''}${change}% entre as metades do período</small></div>
+      <div><dt>Cliques</dt><dd class="fig">${num(d.clicks)}</dd><small class="${change > 0 ? 'good-text' : change < 0 ? 'warn-text' : ''}">${change > 0 ? '+' : ''}${change}% na segunda metade do período</small></div>
       <div><dt>Aparições</dt><dd class="fig">${num(d.impressions)}</dd><small>vezes que o site apareceu</small></div>
       <div><dt>Taxa de clique</dt><dd class="fig">${one(d.ctr)}%</dd><small>de quem viu, quantos clicaram</small></div>
       <div><dt>Posição média</dt><dd class="fig">${one(d.position)}</dd><small>quanto menor, mais perto do topo</small></div>
     </dl>
-
-    <section class="panel">
-      <div class="panel-head"><h2>Cliques por dia</h2><span class="muted small">${sources[src]} · ${days} dias</span></div>
-      ${line(d.series, { label: `Cliques por dia no ${src === 'google' ? 'Google' : 'Bing'} nos últimos ${days} dias`, labels: dayLabels(days) })}
-    </section>
 
     <div class="cols">
       <section class="block col-main">

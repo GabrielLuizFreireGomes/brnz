@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="1150" viewBox="0 0 920 1150">
+  <rect width="920" height="1150" fill="#0f3a31"/>
+  <g fill="#f4e4c8" font-family="Georgia,serif">
+    <text x="460" y="120" text-anchor="middle" font-size="64" letter-spacing="-4">sorriso leve</text>
+    <path d="M401 132 Q460 177 519 132" fill="none" stroke="#f4e4c8" stroke-width="3"/>
+    <text x="65" y="425" font-size="130" letter-spacing="-7">Clareamento</text>
+    <text x="65" y="548" font-size="134" letter-spacing="-7" font-style="italic">dental</text>
+  </g>
+  <text x="74" y="667" fill="#f4e4c8" font-family="Arial,sans-serif" font-size="42">O que muda em três sessões?</text>
+  <g stroke="#cfe4ca" stroke-width="3" fill="none">
+    <path d="M-50 680Q460 1460 970 680"/><path d="M-50 735Q460 1430 970 735"/><path d="M-50 790Q460 1400 970 790"/>
+  </g>
+</svg>

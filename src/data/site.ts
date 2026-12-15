@@ -97,7 +97,7 @@ export type Faq = { q: string; a: string; category: 'Planos e Workspace' | 'Prod
 
 // AMOSTRA: prazos, ajustes e atendimento precisam ser confirmados
 export const faqs: Faq[] = [
-  { category: 'Planos e Workspace', q: 'O que encontro no BRNZ Workspace?', a: 'Seus pedidos, o andamento da produção, peças para aprovar e os arquivos de cada projeto. Você também acompanha métricas do site e do design e gerencia sua conta e assinatura pelo celular ou computador. O acesso faz parte dos planos Presença e Completo; o Largada fica com a entrega do projeto.' },
+  { category: 'Planos e Workspace', q: 'O que encontro no BRNZ Workspace?', a: 'Você acompanha prazos, compara versões, pede ajustes e conversa com o time. Os planos Presença e Completo incluem o Workspace. No Completo, você também acompanha o site e consulta os dados de busca. A demonstração usa dados de exemplo.' },
   { category: 'Planos e Workspace', q: 'Já tenho alguém de marketing. Faz sentido?', a: 'Faz. A gente executa o que a estratégia pede: identidade, posts, vídeo, site. Quem cuida do marketing passa a ter um time inteiro para produzir, em vez de vários fornecedores.' },
   { category: 'Planos e Workspace', q: 'Preciso contratar tudo de uma vez?', a: 'Não. Dá para começar só com posts, só com o site ou só com a identidade, e somar o resto quando fizer sentido. O time continua o mesmo.' },
   { category: 'Planos e Workspace', q: 'Quanto custa?', a: 'Há projetos avulsos e planos mensais. O valor final depende do tamanho do negócio e do que entra no escopo; pelo WhatsApp você recebe o do seu caso.' },
