@@ -1,39 +1,438 @@
 ---
 import WorkspaceLogo from './WorkspaceLogo.astro';
 import WorkspaceShowcase from './WorkspaceShowcase.astro';
+import { Image } from 'astro:assets';
+import { team } from '../data/site';
+import StudioPoster from './StudioPoster.astro';
 import Arrow from './Arrow.astro';
-import { wa } from '../data/site';
-const inquiry = wa('Olá, brnz! Quero conhecer os planos com BRNZ Workspace para acompanhar os projetos da minha marca.');
 ---
-<section class="workspace wrap" id="workspace" aria-labelledby="workspace-title">
-  <div class="identity"><WorkspaceLogo /><span>Do pedido ao resultado.</span></div>
-  <div class="overview">
-    <h2 id="workspace-title">Seu time por perto.<br />Seu projeto à vista.</h2>
-    <div class="pitch">
-      <p>O que está sendo criado, o que precisa do seu ok e como sua marca está indo. Abra o BRNZ Workspace e acompanhe tudo, no computador ou no celular.</p>
-      <div class="actions"><a class="btn btn--light" href={inquiry} target="_blank" rel="noopener">Quero meu time conectado <Arrow /></a><a class="plan-link" href="#pacotes">Comparar planos <span aria-hidden="true">→</span></a></div>
+
+<section id="workspace" aria-labelledby="workspace-title">
+  <div class="pitch">
+    <WorkspaceLogo />
+    <h2 id="workspace-title">
+      Aprove a arte
+      <br />
+      com o time.
+    </h2>
+    <p>
+      Quer mudar alguma coisa? Deixe um comentário na arte e o time já sabe qual versão ajustar.
+    </p>
+  </div>
+  <div class="stage">
+    <div id="demo" data-format="post" data-status="review">
+      <header>
+        <Image src={team[0].photo} width={88} height={88} alt="" loading="lazy" />
+        <div>
+          <strong>{team[0].name}</strong>
+          <p>Design e edição</p>
+        </div>
+        <span class="flag" role="status">
+          Em revisão
+        </span>
+      </header>
+      <div class="preview">
+        <div class="piece">
+          <StudioPoster />
+        </div>
+        <div class="decision">
+          <div>
+            <small data-piece>Post</small>
+            <h3>Quem faz a BRNZ</h3>
+          </div>
+          <div class="review">
+            <button data-approve>
+              <svg
+                width="18"
+                height="18"
+                stroke="currentColor"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path d="m4 12 5 5L20 6" />
+              </svg>
+              Aprovar peça
+            </button>
+            <button data-adjust>Pedir ajuste</button>
+          </div>
+          <form hidden>
+            <label for="feedback">O que mudaria?</label>
+            <textarea
+              maxlength="220"
+              id="feedback"
+              rows="2"
+              placeholder="Ex. aumentar o título…"
+              required
+            ></textarea>
+            <div>
+              <button>Simular pedido</button>
+              <button type="button" data-back>
+                Voltar
+              </button>
+            </div>
+          </form>
+          <div class="done" hidden>
+            <p></p>
+            <button data-undo>Testar de novo</button>
+          </div>
+        </div>
+      </div>
+      <footer>Simulação local. Nenhuma ação será enviada.</footer>
     </div>
   </div>
-  <WorkspaceShowcase />
+  <div class="cta">
+    <a class="action-primary" href="#comparar" data-compare>
+      Ver planos com Workspace <Arrow size={18} />
+    </a>
+    <WorkspaceShowcase />
+  </div>
 </section>
 <style>
-  .workspace { margin-inline: var(--margin); border-radius: var(--r-card); overflow: hidden; padding-block: clamp(32px, 4vw, 56px); background: var(--brand-night); color: var(--on-dark); }
-  .identity { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-bottom: 28px; border-bottom: 1px solid #aeb8ff33; }
-  .identity > span { font-size: var(--t-small); color: var(--brand-pale); }
-  .overview { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center; padding-block: 40px; }
-  h2 { font-size: clamp(2.5rem, 3.7vw, 3.75rem); line-height: 1.18; }
-  .pitch > p { max-width: 47ch; font-size: var(--t-body); line-height: 1.55; color: var(--on-dark-soft); }
-  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin-top: 24px; }
-  .plan-link { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; font-size: var(--t-small); text-decoration: none; color: var(--on-dark-soft); }
-  .plan-link:hover { color: var(--on-dark); }
-  .plan-link > span { transition: transform 200ms var(--ease-out); }
-  .plan-link:hover > span { transform: translateX(4px); }
-  @media (max-width: 800px) { .overview { grid-template-columns: 1fr; gap: 24px; padding-block: 32px; } }
-  @media (max-width: 560px) {
-    .workspace { padding-inline: 20px; }
-    .identity { gap: 12px; }
-    .identity > span { font-size: 0.75rem; max-width: 12ch; text-align: right; }
-    h2 { font-size: clamp(2.125rem, 8.7vw, 3rem); }
-    .actions .btn { width: 100%; padding-inline: 16px; justify-content: space-between; font-size: 0.875rem; gap: 8px; }
+  section {
+    background:
+      radial-gradient(ellipse 53% 107% at 78% 95%, #5775ff 0%, #2841cc 62%, transparent 98%), #112595;
+    padding: clamp(46px, 5.5vw, 130px) 5vw;
+    display: grid;
+    grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+    gap: 30px 4vw;
+  }
+  .pitch {
+    align-self: end;
+  }
+  h2 {
+    font-size: clamp(42px, 5vw, 118px);
+    line-height: 1;
+    margin: 32px 0 22px;
+    letter-spacing: -0.048em;
+  }
+  .pitch p {
+    max-width: 36ch;
+    line-height: 1.46;
+    color: #e4eaff;
+  }
+  .cta {
+    display: flex;
+    align-items: start;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .cta a {
+    font-size: clamp(16px, 1.2vw, 22px);
+  }
+  .stage {
+    grid-column: 2;
+    grid-row: 1/3;
+    align-self: center;
+    perspective: 1400px;
+  }
+  #demo {
+    border-radius: 22px;
+    color: #0c1332;
+    background: #f7f8ff;
+    box-shadow:
+      0 30px 55px -22px #00095199,
+      0 4px 0 #b2befc,
+      inset 0 0 0 1px white;
+    overflow: clip;
+    container-type: inline-size;
+  }
+  header {
+    display: flex;
+    gap: 13px;
+    align-items: center;
+    padding: 4cqw 5cqw;
+    border-bottom: 1px solid #d6dbed;
+  }
+  header img {
+    width: clamp(38px, 8cqw, 60px);
+    border-radius: 50%;
+  }
+  strong,
+  header p {
+    display: block;
+    line-height: 1.25;
+  }
+  strong {
+    font-size: clamp(15px, 3cqw, 24px);
+  }
+  header p,
+  small,
+  footer {
+    font-size: clamp(13px, 2.5cqw, 18px);
+    color: #4d5779;
+  }
+  .flag {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #233a9f;
+    font-size: clamp(13px, 2.4cqw, 18px);
+    font-weight: 550;
+  }
+  .flag:before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  [data-status='approved'] .flag {
+    color: #096644;
+  }
+  .preview {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 1.13fr 1fr;
+    gap: 5cqw;
+    padding: 5cqw;
+  }
+  .piece {
+    width: 100%;
+    aspect-ratio: 1;
+    transition: transform 0.45s var(--ease-out);
+    align-self: center;
+    justify-self: center;
+  }
+  [data-status='approved'] .piece {
+    animation: stamp 0.72s var(--ease-out);
+  }
+  @keyframes stamp {
+    40% {
+      transform: rotate(-4deg) scale(0.9);
+    }
+    70% {
+      transform: rotate(1deg) scale(1.02);
+    }
+  }
+  [data-format='story'] .piece {
+    aspect-ratio: 9/16;
+    width: 68%;
+  }
+  [data-format='site'] .piece {
+    aspect-ratio: 16/9;
+  }
+  h3 {
+    font-size: clamp(24px, 5.3cqw, 54px);
+    line-height: 1.05;
+    font-weight: 600;
+    margin: 4px 0 4cqw;
+  }
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 46px;
+    border-radius: 40px;
+    padding: 12px 14px;
+    font-weight: 550;
+    font-size: clamp(14px, 2.7cqw, 20px);
+    line-height: 1.2;
+    cursor: pointer;
+    border: 1px solid #bec4db;
+    background: transparent;
+    transition:
+      transform 0.25s,
+      background 0.25s;
+  }
+  .review,
+  form:not([hidden]),
+  .done:not([hidden]) {
+    display: grid;
+    gap: 10px;
+  }
+  button:first-child {
+    background: #213abf;
+    border-color: transparent;
+    color: white;
+  }
+  button:hover {
+    transform: translateY(-2px);
+    background: #d7e1ff;
+  }
+  button:first-child:hover {
+    background: #172992;
+  }
+  button:focus-visible,
+  textarea:focus-visible {
+    outline-color: #2f48ca;
+  }
+  form,
+  .done {
+    font-size: clamp(15px, 2.7cqw, 20px);
+    line-height: 1.4;
+  }
+  form div {
+    display: grid;
+    gap: 6px;
+  }
+  .done p {
+    overflow-wrap: anywhere;
+    max-height: 8em;
+    overflow: auto;
+  }
+  textarea {
+    background: white;
+    border: 1px solid #9aabcf;
+    padding: 9px;
+    font: inherit;
+    color: inherit;
+    border-radius: 9px;
+    resize: vertical;
+    width: 100%;
+    font-size: 16px;
+  }
+  footer {
+    padding: 0 5cqw 3cqw;
+    text-align: center;
+    line-height: 1.4;
+  }
+  @supports (animation-timeline: view()) {
+    #demo {
+      animation: present linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 95%;
+    }
+    @keyframes present {
+      from {
+        transform: rotateX(16deg) rotateY(-13deg) translateY(6%) scale(0.91);
+      }
+      to {
+        transform: none;
+      }
+    }
+  }
+  @media (max-width: 890px) {
+    section {
+      grid-template-columns: 1fr;
+      gap: 26px;
+      background: linear-gradient(160deg, #14268b, #3149d2 56%, #162faa);
+    }
+    .stage {
+      grid-area: auto;
+      max-width: 630px;
+      width: 100%;
+      justify-self: center;
+    }
+    .pitch p {
+      max-width: 58ch;
+    }
+    h2 {
+      font-size: clamp(38px, 9.6vw, 65px);
+      margin: 21px 0 14px;
+    }
+    .cta {
+      align-items: center;
+      gap: 6px;
+    }
+  }
+  @container (max-width:475px) {
+    .preview {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 15px;
+    }
+    .piece {
+      width: 74%;
+      max-width: 260px;
+    }
+    [data-format='story'] .piece {
+      width: 51%;
+    }
+    [data-format='site'] .piece {
+      width: 100%;
+      max-width: none;
+    }
+    .decision > div:first-child {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-direction: row-reverse;
+      margin-bottom: 14px;
+    }
+    h3 {
+      font-size: 20px;
+      margin: 0;
+    }
+    .review,
+    form div {
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    button {
+      padding: 11px 5px;
+      font-size: 14px;
+      gap: 3px;
+    }
+    header {
+      gap: 8px;
+    }
+  }
+  @media (max-width: 365px) {
+    .flag:before,
+    button svg {
+      display: none;
+    }
+    .cta a {
+      font-size: 14px;
+    }
+    header p {
+      display: none;
+    }
   }
 </style>
+<script>
+  const root = document.querySelector<HTMLElement>('#demo')!;
+  const flag = root.querySelector('.flag')!;
+  const form = root.querySelector('form')!;
+  const message = form.querySelector('textarea')!;
+  const review = root.querySelector<HTMLElement>('.review')!;
+  const done = root.querySelector<HTMLElement>('.done')!;
+  const approve = root.querySelector<HTMLButtonElement>('[data-approve]')!;
+  const undo = root.querySelector<HTMLButtonElement>('[data-undo]')!;
+  function change(status: 'review' | 'edit' | 'approved' | 'adjusted', focus = true) {
+    root.dataset.status = status;
+    flag.textContent = {
+      review: 'Em revisão',
+      edit: 'Em revisão',
+      approved: 'Aprovado',
+      adjusted: 'Em ajuste',
+    }[status];
+    form.hidden = status !== 'edit';
+    review.hidden = status !== 'review';
+    done.hidden = status === 'edit' || status === 'review';
+    done.querySelector('p')!.textContent =
+      status === 'approved'
+        ? 'Peça aprovada. A versão final já pode seguir para entrega.'
+        : message.value.trim();
+    if (focus)
+      (status === 'edit' ? message : status === 'review' ? approve : undo).focus({ preventScroll: true });
+  }
+  approve.onclick = () => change('approved');
+  root.querySelector<HTMLButtonElement>('[data-adjust]')!.onclick = () => change('edit');
+  root.querySelector<HTMLButtonElement>('[data-back]')!.onclick = () => change('review');
+  undo.onclick = () => {
+    form.reset();
+    change('review');
+  };
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    if (message.value.trim()) change('adjusted');
+    else {
+      message.value = '';
+      message.reportValidity();
+    }
+  };
+  root.addEventListener('format-change', () => {
+    form.reset();
+    change('review', false);
+  });
+  document.querySelector<HTMLAnchorElement>('[data-compare]')!.onclick = () => {
+    const compare = document.querySelector<HTMLDetailsElement>('.compare-plans')!;
+    compare.open = true;
+  };
+</script>

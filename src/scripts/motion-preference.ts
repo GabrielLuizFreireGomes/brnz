@@ -5,7 +5,7 @@ class ReducedMotionPreference extends EventTarget {
 }
 export const reducedMotion = new ReducedMotionPreference();
 const apply = () => {
-  root.dataset.motion = import.meta.env.DEV || !system.matches ? 'on' : 'off';
+  root.dataset.motion = !system.matches ? 'on' : 'off';
   reducedMotion.dispatchEvent(new Event('change'));
 };
 system.addEventListener('change', apply);

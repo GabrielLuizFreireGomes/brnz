@@ -1,37 +1,239 @@
 ---
-import { stages } from '../data/site';
-const [first, ...rest] = stages;
+import StudioPoster from './StudioPoster.astro';
+import Arrow from './Arrow.astro';
 ---
-<section class="process wrap" id="processo" aria-labelledby="processo-title">
-  <ol class="stairs">
-    <li style="--s:0" data-reveal>
-      <h2 id="processo-title">{first.line}</h2>
-      <p>{first.text}</p>
-    </li>
-    {rest.map((s, i) => (
-      <li style={`--s:${i + 1}`} data-reveal>
-        <h3>{s.line}</h3>
-        <p>{s.text}</p>
-      </li>
+
+<section id="processo" aria-labelledby="processo-title" data-format="post">
+  <div class="copy">
+    <h2 id="processo-title">
+      Uma ideia.
+      <br />
+      Três formatos.
+    </h2>
+    <p>
+      Para apresentar a equipe, partimos de quatro retratos. Mude o formato e veja como reposicionamos
+      fotos, título e logo.
+    </p>
+  </div>
+  <div class="formats" role="group" aria-label="Escolha o formato da peça">
+    {['Post', 'Story', 'Site'].map((label, i) => (
+      <button aria-pressed={i === 0 ? 'true' : 'false'} data-size={label.toLowerCase()}>
+        <svg
+          width="26"
+          height="26"
+          viewBox="0 0 28 28"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          aria-hidden="true"
+        >
+          {i === 0 ? (
+            <rect x="5" y="5" width="18" height="18" rx="2" />
+          ) : i === 1 ? (
+            <rect x="7" y="2" width="14" height="24" rx="2" />
+          ) : (
+            <path d="M2 5h24v18H2zM2 10h24" />
+          )}
+        </svg>
+        {label}
+      </button>
     ))}
-  </ol>
+  </div>
+  <div class="board">
+    <div class="layout">
+      <StudioPoster />
+      <i></i>
+      <i></i>
+      <i></i>
+      <i></i>
+    </div>
+  </div>
+  <div class="note">
+    <p aria-live="polite">
+      No feed, os quatro retratos dividem um quadrado. O título ocupa uma faixa na base.
+    </p>
+    <a href="#workspace">
+      Revisar no Workspace <Arrow size={20} />
+    </a>
+  </div>
 </section>
-
 <style>
-  .process { padding-block: var(--section); }
-  .stairs { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); row-gap: 40px; }
-  .stairs li { grid-column: calc(1 + var(--s) * 2) / -1; }
-  .stairs h2, .stairs h3 { font-size: var(--t-head); font-weight: 600; line-height: 1; letter-spacing: -0.045em; white-space: nowrap; }
-  .stairs h2 { font-size: clamp(3rem, 5.2vw, 4.5rem); line-height: 1.2; white-space: normal; max-width: 24ch; }
-  .stairs li:last-child h3 { color: var(--brand-pale); }
-  .stairs p { max-width: 34ch; margin-top: 16px; font-size: var(--t-body); line-height: 1.5; color: var(--ink-soft); }
-
-  @media (max-width: 860px) {
-    .stairs { display: block; }
-    .stairs li { margin-left: calc(var(--s) * 6vw); }
-    .stairs li + li { margin-top: 40px; }
-    .stairs h2, .stairs h3 { font-size: var(--t-head-sm); white-space: normal; }
-    .stairs h2 { line-height: 1.2; }
-    .stairs p { font-size: var(--t-body); }
+  section {
+    background: #070916;
+    padding: clamp(62px, 7vw, 136px) 5vw;
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: 0 6vw;
+    align-items: center;
+    position: relative;
+  }
+  .copy {
+    align-self: end;
+  }
+  .copy p,
+  .note p {
+    max-width: 40ch;
+    line-height: 1.45;
+    color: #c1cae5;
+  }
+  .copy p {
+    margin: 24px 0;
+  }
+  h2 {
+    font-size: clamp(44px, 5.7vw, 130px);
+    line-height: 0.98;
+  }
+  .formats {
+    display: flex;
+    gap: clamp(20px, 2vw, 56px);
+    padding-bottom: 12px;
+  }
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: none;
+    background: none;
+    font-weight: 560;
+    cursor: pointer;
+    color: #a1abd8;
+    padding: 12px 0;
+    border-bottom: 2px solid transparent;
+    transition:
+      color 0.25s,
+      border-color 0.25s;
+  }
+  button[aria-pressed='true'],
+  button:hover {
+    color: white;
+    border-color: #7292ff;
+  }
+  .note {
+    align-self: start;
+  }
+  .note p {
+    font-size: var(--t-small);
+    min-height: 3.6em;
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    color: white;
+    text-underline-offset: 6px;
+    margin-top: 16px;
+  }
+  a:hover {
+    color: #c1c9ff;
+  }
+  .board {
+    grid-column: 2;
+    grid-row: 1/4;
+    aspect-ratio: 1.24;
+    display: grid;
+    place-items: center;
+    position: relative;
+    background:
+      radial-gradient(#97acff5c 0.9px, transparent 1.1px) center/17px 17px,
+      #10162c;
+    overflow: clip;
+  }
+  .layout {
+    width: 62%;
+    height: 76.88%;
+    position: relative;
+    outline: 1px solid #9eb2ff;
+    box-shadow: 0 20px 45px #0006;
+    transition:
+      width 0.72s var(--ease-expo),
+      height 0.72s var(--ease-expo);
+  }
+  [data-format='story'] .layout {
+    height: 89%;
+    width: 40.37%;
+  }
+  [data-format='site'] .layout {
+    width: 87%;
+    height: 60.68%;
+  }
+  .layout i {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    outline: 1px solid #3248d4;
+    background: white;
+  }
+  .layout i:nth-of-type(1) {
+    left: -5px;
+    top: -5px;
+  }
+  .layout i:nth-of-type(2) {
+    right: -5px;
+    top: -5px;
+  }
+  .layout i:nth-of-type(3) {
+    left: -5px;
+    bottom: -5px;
+  }
+  .layout i:nth-of-type(4) {
+    right: -5px;
+    bottom: -5px;
+  }
+  @media (max-width: 880px) {
+    section {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .board {
+      grid-area: auto;
+      max-width: 580px;
+      width: 100%;
+      margin: auto;
+    }
+    .note p {
+      min-height: 0;
+      margin: 5px 0;
+    }
+    .copy p {
+      margin: 16px 0 0;
+    }
+    .formats {
+      justify-content: space-between;
+      padding: 0;
+    }
+    .copy p,
+    .note p {
+      max-width: 56ch;
+    }
+    .formats button {
+      font-size: 16px;
+      gap: 5px;
+    }
+    .note a {
+      min-height: 44px;
+      margin-top: 6px;
+    }
   }
 </style>
+<script>
+  const formats = document.querySelector<HTMLElement>('#processo')!;
+  const buttons = formats.querySelectorAll<HTMLButtonElement>('button');
+  const hints = [
+    'No feed, os quatro retratos dividem um quadrado. O título ocupa uma faixa na base.',
+    'No story, as fotos ficam no centro, longe dos controles do aplicativo.',
+    'No site, o título ganha uma coluna ao lado dos retratos.',
+  ];
+  buttons.forEach(
+    (button, index) =>
+      (button.onclick = () => {
+        formats.dataset.format = button.dataset.size;
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String(button === b)));
+        formats.querySelector('.note p')!.textContent = hints[index];
+        const demo = document.querySelector<HTMLElement>('#demo')!;
+        demo.dataset.format = button.dataset.size;
+        demo.querySelector<HTMLElement>('[data-piece]')!.textContent = button.textContent!.trim();
+        demo.dispatchEvent(new Event('format-change'));
+      }),
+  );
+</script>

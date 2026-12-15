@@ -1,0 +1,218 @@
+---
+import Base from '../../layouts/Base.astro';
+import { guides, projects, basePath } from '../../data/editorial';
+import { wa } from '../../data/site';
+import BrnzLogo from '../../components/BrnzLogo.astro';
+import { Image } from 'astro:assets';
+import metal from '../../assets/brnz-metal.png';
+import StudioPoster from '../../components/StudioPoster.astro';
+import ProjectArt from '../../components/ProjectArt.astro';
+import Arrow from '../../components/Arrow.astro';
+
+export function getStaticPaths() {
+  return [
+    ...projects.map((item, index) => ({
+      params: { area: 'projetos', slug: item.slug },
+      props: { item, index },
+    })),
+    ...guides.map((item) => ({
+      params: { area: 'servicos', slug: item.slug },
+      props: { item, index: item.related },
+    })),
+  ];
+}
+const { item, index } = Astro.props;
+const motionStudy = item.slug === 'edicao-de-reels';
+const project = 'credits' in item;
+const target = index === 0 ? '#inicio' : '#workspace';
+const related = projects[index];
+const message = project
+  ? 'Gostei do projeto ' + item.title + ' e quero conversar sobre a minha marca.'
+  : 'Quero um orçamento para ' + item.title + '.';
+---
+
+<Base title={item.title + ' | BRNZ'} description={item.lead}>
+  <main id="conteudo" tabindex="-1">
+    <header>
+      <a href={basePath} aria-label="Início da BRNZ">
+        <BrnzLogo />
+      </a>
+      <a href={basePath + (project ? '#trabalhos' : '#servicos')}>
+        {project ? 'Todos os projetos' : 'Todos os serviços'}
+      </a>
+    </header>
+    <div class="lead">
+      <h1>{item.title}</h1>
+      <p>{item.lead}</p>
+    </div>
+    <article>
+      <aside>
+        <a href={basePath + (project ? target : 'projetos/' + related.slug + '/')}>
+          {motionStudy ? (
+            <div class="study">
+              <StudioPoster />
+            </div>
+          ) : index === 0 ? (
+            <div class="material">
+              <Image src={metal} alt="A marca BRNZ em relevo azul" width={1140} quality={90} />
+            </div>
+          ) : (
+            <ProjectArt identity={false} />
+          )}
+          <span>
+            {project
+              ? index === 0
+                ? 'Ver a abertura em movimento'
+                : 'Testar a revisão de uma peça'
+              : 'Projeto do estúdio · ' + related.title}
+            <Arrow size={20} />
+          </span>
+        </a>
+      </aside>
+      <div class="copy">
+        {item.sections.map(([heading, text]) => (
+          <section>
+            <h2>{heading}</h2>
+            <p>{text}</p>
+          </section>
+        ))}
+        {project && <small>{item.credits}</small>}
+        <a class="btn btn--light" href={wa('Olá, brnz! ' + message)} target="_blank" rel="noopener">
+          Conversar no WhatsApp <Arrow />
+        </a>
+      </div>
+    </article>
+    <footer>
+      <a href={basePath + '#monte'}>Montar meu projeto</a>
+      <a href={basePath + '#time'}>Conhecer a equipe</a>
+    </footer>
+  </main>
+</Base>
+<style>
+  main {
+    padding: 2.6vw 5vw;
+  }
+  header,
+  span,
+  footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  header a:first-child {
+    width: 105px;
+  }
+  header a,
+  footer a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  a {
+    text-underline-offset: 5px;
+  }
+  a:hover {
+    color: #afc4ff;
+  }
+  .lead,
+  article {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 40%;
+    align-items: end;
+    gap: 6vw;
+    margin: 6vw 0;
+  }
+  h1 {
+    font-size: clamp(52px, 7.4vw, 142px);
+    font-weight: 530;
+    line-height: 0.96;
+    letter-spacing: -0.055em;
+  }
+  .lead p {
+    font-size: var(--t-lead);
+    line-height: 1.4;
+  }
+  h2 {
+    font-size: var(--t-sub);
+    margin: 0 0 12px;
+  }
+  p,
+  small {
+    color: #c0cce8;
+  }
+  section + section {
+    padding-top: 32px;
+    border-top: 1px solid #b9d3ff44;
+    margin-top: 32px;
+  }
+  small {
+    display: block;
+    margin-top: 36px;
+  }
+  .btn {
+    margin-top: 30px;
+  }
+  .btn:hover {
+    color: #0e1337;
+  }
+  aside {
+    align-self: start;
+    position: sticky;
+    top: 5vw;
+  }
+  .material {
+    display: grid;
+    place-items: center;
+    background: radial-gradient(#1b3288, #020519);
+    aspect-ratio: 1.4;
+    overflow: clip;
+  }
+  .material img {
+    width: 97%;
+    animation: turn 1.3s var(--ease-expo);
+  }
+  @keyframes turn {
+    from {
+      transform: scale(1.4) rotate(-15deg);
+    }
+  }
+  .study {
+    aspect-ratio: 1;
+    width: min(100%, 520px);
+    margin: auto;
+  }
+  span {
+    margin-top: 16px;
+  }
+  footer {
+    padding: 32px 0;
+    border-top: 1px solid #ffffff44;
+  }
+  @media (max-width: 780px) {
+    main {
+      padding-block: 14px;
+    }
+    header a:first-child {
+      width: 75px;
+    }
+    h1 {
+      font-size: 12vw;
+    }
+    .lead,
+    article {
+      grid-template-columns: 1fr;
+      gap: 24px;
+      margin: 48px 0;
+    }
+    aside {
+      position: static;
+    }
+    .copy {
+      margin-top: 16px;
+    }
+    footer {
+      font-size: 15px;
+    }
+  }
+</style>

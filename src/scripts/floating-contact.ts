@@ -1,13 +1,13 @@
 // O atalho fica disponível quando o CTA principal não está à vista.
 const floating = document.querySelector<HTMLAnchorElement>('.floating-contact');
 if (floating) {
-  const targets = document.querySelectorAll('.opening .hero-cta, #workspace .btn, .closing .btn, [data-send], [data-builder-dock]');
+  const targets = document.querySelectorAll('.studio, #trabalhos, #workspace, #pacotes, #servicos, #monte, .closing .btn, [data-send], [data-builder-dock]');
   const visible = new Set<Element>();
   floating.inert = true;
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => {
-        if (entry.isIntersecting && entry.intersectionRatio >= 0.2) visible.add(entry.target);
+        if (entry.isIntersecting) visible.add(entry.target);
         else visible.delete(entry.target);
       });
       const suppressed = visible.size > 0;

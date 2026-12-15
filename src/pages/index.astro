@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Masthead from '../components/Masthead.astro';
-import Intro from '../components/Intro.astro';
+import Work from '../components/Work.astro';
 import Services from '../components/Services.astro';
 import Process from '../components/Process.astro';
 import Workspace from '../components/Workspace.astro';
@@ -11,15 +11,15 @@ import Team from '../components/Team.astro';
 import Faq from '../components/Faq.astro';
 import Cta from '../components/Cta.astro';
 import Footer from '../components/Footer.astro';
-import FloatingContact from '../components/FloatingContact.astro';
 ---
+
 <Base
   title="BRNZ | Estúdio criativo de design, vídeo e sites"
   description="Design, posts, vídeos, fotografia, sites e automação com um time só. Conheça os planos da BRNZ e peça seu orçamento pelo WhatsApp. Atendimento online no Brasil."
 >
   <main id="conteudo" tabindex="-1">
     <Masthead />
-    <Intro />
+    <Work />
     <Services />
     <Process />
     <Workspace />
@@ -30,5 +30,4 @@ import FloatingContact from '../components/FloatingContact.astro';
     <Cta />
   </main>
   <Footer />
-  <FloatingContact />
 </Base>

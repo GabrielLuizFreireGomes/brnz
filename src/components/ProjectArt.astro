@@ -1,0 +1,154 @@
+---
+import BrnzLogo from './BrnzLogo.astro';
+import { Image } from 'astro:assets';
+import desktop from '../assets/workspace/design-desktop.png';
+import phone from '../assets/workspace/overview-mobile.png';
+const { identity } = Astro.props;
+---
+
+{identity ? (
+  <div class="print" aria-hidden="true">
+    <div class="sheet">
+      <div class="echo">
+        {Array.from({ length: 16 }, (_, i) => (
+          <div style={`--layer:${i}`}>
+            <BrnzLogo />
+          </div>
+        ))}
+      </div>
+      <div class="specimen">
+        <BrnzLogo />
+      </div>
+    </div>
+  </div>
+) : (
+  <div class="product">
+    <Image
+      class="large"
+      src={desktop}
+      alt="Pedidos e revisões no painel de design da BRNZ"
+      widths={[640, 980, 1280]}
+      sizes="(max-width: 760px) 90vw, 55vw"
+      loading="lazy"
+    />
+    <Image
+      class="small"
+      src={phone}
+      alt="Visão geral do Workspace no celular com dados de demonstração"
+      width={390}
+      loading="lazy"
+    />
+  </div>
+)}
+<style>
+  .print,
+  .product {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    aspect-ratio: 1.36;
+  }
+  .print {
+    background: linear-gradient(130deg, #080d5c, #293aeb 44%, #101fb0);
+    color: white;
+    display: grid;
+    place-items: center;
+  }
+  .sheet {
+    width: 74%;
+    position: relative;
+    transform: rotate(-12deg);
+    transition: transform 1.2s var(--ease-expo);
+  }
+  .echo,
+  .echo div {
+    position: absolute;
+    inset: 0;
+  }
+  .echo div {
+    opacity: calc(0.72 - var(--layer) * 0.035);
+    transform: translate(calc(1.1% * var(--layer)), calc(5% * var(--layer)));
+    transition: transform 0.9s var(--ease-expo);
+    transition-delay: calc(var(--layer) * 15ms);
+  }
+  .echo :global(path) {
+    stroke-width: 1.2;
+  }
+  .specimen {
+    position: relative;
+  }
+  .print:before {
+    content: '';
+    position: absolute;
+    inset: -40%;
+    background:
+      repeating-linear-gradient(90deg, #bbd3ff22 0 1px, transparent 1px 6%),
+      repeating-linear-gradient(0deg, #bbd3ff22 0 1px, transparent 1px 6%);
+    transform: rotate(-12deg);
+  }
+  .product {
+    background: linear-gradient(132deg, #a7b9ed, #e0e5f9 55%, #95a3d4);
+    perspective: 1200px;
+  }
+  .product img {
+    position: absolute;
+    box-shadow: 0 25px 36px -12px #06094180;
+    transition: transform 1s var(--ease-expo);
+  }
+  .large {
+    width: 85%;
+    top: 11%;
+    left: 6%;
+    border-radius: 2%;
+    transform: rotateY(14deg) rotateZ(-7deg);
+  }
+  .small {
+    width: 22%;
+    right: 8%;
+    top: 26%;
+    border-radius: 8%/4%;
+    border: 3px solid #17182a;
+    transform: rotateZ(6deg);
+  }
+  @media (hover: hover) {
+    :global(a:hover) .sheet {
+      transform: rotate(0deg);
+    }
+    :global(a:hover) .echo div {
+      transform: translate(0, calc(-5% * var(--layer)));
+    }
+    :global(a:hover) .product img {
+      transform: translateY(-3%);
+    }
+  }
+  @supports (animation-timeline: view()) {
+    .product,
+    .print {
+      animation: cut-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 86%;
+    }
+    .sheet,
+    .product img {
+      animation: travel linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+    @keyframes cut-in {
+      from {
+        clip-path: polygon(0 0, 40% 0, 0 100%, 0 100%);
+      }
+      to {
+        clip-path: polygon(0 0, 140% 0, 100% 100%, 0 100%);
+      }
+    }
+    @keyframes travel {
+      from {
+        translate: 0 9%;
+      }
+      to {
+        translate: 0 -9%;
+      }
+    }
+  }
+</style>

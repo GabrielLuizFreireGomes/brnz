@@ -1,0 +1,290 @@
+---
+import { Image } from 'astro:assets';
+import mark from '../assets/brnz-metal.png';
+import { projects, basePath } from '../data/editorial';
+import ProjectArt from './ProjectArt.astro';
+import BrnzLogo from './BrnzLogo.astro';
+import Arrow from './Arrow.astro';
+---
+
+<section id="trabalhos" aria-labelledby="work-title">
+  <header>
+    <h2 id="work-title" data-reveal>
+      Projetos do estúdio
+    </h2>
+    <a href="https://www.instagram.com/madebybrnz/" target="_blank" rel="noopener">
+      Mais no Instagram <Arrow size={18} />
+    </a>
+  </header>
+  <div class="gallery">
+    <article>
+      <div class="scanner" style="--split:44%">
+        <Image
+          src={mark}
+          alt="Logotipo brnz com acabamento metálico azul"
+          width={1180}
+          loading="lazy"
+          quality={90}
+        />
+        <div class="construction" aria-hidden="true">
+          <BrnzLogo />
+          <svg viewBox="-12 -12 444 174" fill="none" stroke="currentColor" stroke-width=".48">
+            {[0, 10, 55, 100, 135, 180, 215, 260, 305, 335, 410].map((x) => (
+              <path d={`M${x} -36v222`} />
+            ))}
+            {[0, 45, 55, 100, 145, 155].map((y) => (
+              <path d={`M-40 ${y}h524`} />
+            ))}
+            {[55, 180, 260].map((x) => (
+              <>
+                <circle cx={x} cy="100" r="45" />
+                <circle cx={x} cy="100" r="35" />
+                <circle cx={x} cy="100" r="55" />
+              </>
+            ))}
+          </svg>
+        </div>
+        <i aria-hidden="true">
+          <svg
+            viewBox="0 0 22 22"
+            stroke="currentColor"
+            fill="none"
+            stroke-width="1.6"
+            width="23"
+            height="23"
+          >
+            <path d="m8 6-5 5 5 5m6-10 5 5-5 5" />
+          </svg>
+        </i>
+        <input
+          type="range"
+          aria-label="Comparar desenho vetorial e marca 3D"
+          min="0"
+          max="100"
+          value="44"
+        />
+        <div class="switch">
+          <button data-point="100">Traço</button>
+          <button data-point="0">Volume</button>
+        </div>
+      </div>
+      <a class="credit" href={basePath + 'projetos/identidade-brnz/'}>
+        <h3>{projects[0].title}</h3>
+        <Arrow size={24} />
+        <p>{projects[0].service}</p>
+      </a>
+    </article>
+    <article>
+      <a href={basePath + 'projetos/workspace/'}>
+        <ProjectArt identity={false} />
+        <div class="credit">
+          <h3>{projects[1].title}</h3>
+          <Arrow size={24} />
+          <p>{projects[1].service}</p>
+        </div>
+      </a>
+    </article>
+  </div>
+</section>
+<style>
+  section {
+    padding: clamp(64px, 7.5vw, 154px) 5vw;
+    background: #f2f3fa;
+    color: #0c1030;
+  }
+  header,
+  header a,
+  .switch {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  header {
+    margin-bottom: 3vw;
+    align-items: end;
+  }
+  h2 {
+    font-size: clamp(38px, 5vw, 108px);
+  }
+  a {
+    text-decoration: none;
+    display: block;
+  }
+  header a {
+    gap: 10px;
+    padding: 10px 0;
+  }
+  .gallery {
+    display: grid;
+    grid-template-columns: 1.17fr 1fr;
+    gap: 3vw;
+  }
+  article + article {
+    padding-top: 6vw;
+  }
+  .scanner {
+    position: relative;
+    background: radial-gradient(ellipse at 52% 65%, #111f6e, #03071e 75%);
+    aspect-ratio: 1.43;
+    overflow: clip;
+    container-type: inline-size;
+  }
+  .scanner img,
+  .construction > svg,
+  .construction :global(.brnz-logo) {
+    position: absolute;
+    top: 47%;
+    left: 50%;
+    translate: -50% -50%;
+    width: 91%;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .construction > svg,
+  .construction :global(.brnz-logo) {
+    width: 84%;
+  }
+  .construction :global(.brnz-logo) {
+    color: #dce9ff;
+  }
+  .construction > svg {
+    color: #8da9ff;
+  }
+  .construction {
+    position: absolute;
+    inset: 0;
+    background-color: #233dd6;
+    background-image:
+      linear-gradient(#bddaff26 1px, transparent 1px),
+      linear-gradient(90deg, #bddaff26 1px, transparent 1px);
+    background-size: 4cqw 4cqw;
+    clip-path: inset(0 calc(100% - var(--split)) 0 0);
+  }
+  .scanner i {
+    position: absolute;
+    left: var(--split);
+    top: 0;
+    height: 100%;
+    width: 2px;
+    background: white;
+    pointer-events: none;
+  }
+  .scanner i svg {
+    position: absolute;
+    background: white;
+    top: 47%;
+    border-radius: 50%;
+    padding: 9px;
+    width: 42px;
+    height: 42px;
+    max-width: none;
+    left: var(--knob, 0px);
+    transform: translate(-50%, -50%);
+    box-shadow: 0 2px 16px #0004;
+  }
+  .scanner input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: ew-resize;
+    touch-action: pan-y;
+  }
+  .scanner:has(input:focus-visible) {
+    outline: 3px solid #224aff;
+    outline-offset: 4px;
+  }
+  .switch {
+    position: absolute;
+    bottom: 2%;
+    left: 4%;
+    right: 4%;
+    pointer-events: none;
+  }
+  .switch button {
+    pointer-events: auto;
+    cursor: pointer;
+    background: none;
+    border: none;
+    min-height: 44px;
+    padding: 0 5px;
+    color: white;
+    font-size: 15px;
+    font-weight: 550;
+  }
+  .switch button:hover {
+    text-decoration: underline;
+  }
+  .credit {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 5px;
+    margin-top: 20px;
+  }
+  .credit p {
+    grid-column: 1/-1;
+    color: #4a5671;
+  }
+  h3 {
+    font-size: clamp(24px, 2.5vw, 54px);
+    font-weight: 560;
+  }
+  a:hover {
+    color: #2a41cb;
+  }
+  @media (max-width: 760px) {
+    section {
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: contents;
+    }
+    header a {
+      order: 3;
+      margin-top: 26px;
+      align-self: start;
+    }
+    h2 {
+      margin-bottom: 26px;
+      font-size: 9vw;
+    }
+    .gallery {
+      display: block;
+    }
+    article + article {
+      padding-top: 40px;
+    }
+    .credit {
+      margin-top: 14px;
+    }
+    .scanner i svg {
+      width: 36px;
+      height: 36px;
+      padding: 7px;
+    }
+  }
+</style>
+<script>
+  const scanner = document.querySelector<HTMLElement>('.scanner')!;
+  const range = scanner.querySelector('input')!;
+  const adjust = () => {
+    scanner.style.setProperty('--split', range.value + '%');
+    scanner.style.setProperty('--knob', (50 - range.valueAsNumber) * .4 + 'px');
+    range.setAttribute(
+      'aria-valuetext',
+      range.value + '% traço, ' + (100 - range.valueAsNumber) + '% volume',
+    );
+  };
+  range.oninput = adjust;
+  scanner.querySelectorAll<HTMLButtonElement>('button').forEach(
+    (btn) =>
+      (btn.onclick = () => {
+        range.value = btn.dataset.point!;
+        adjust();
+      }),
+  );
+  adjust();
+</script>
