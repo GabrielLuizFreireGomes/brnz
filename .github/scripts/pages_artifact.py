@@ -63,7 +63,11 @@ def main():
         return
     repo = os.environ['GITHUB_REPOSITORY']
     runs = json.loads(gh('api', f'repos/{repo}/actions/runs?status=success&per_page=50'))['workflow_runs']
-    for run in runs:
+    # Runs sharing a commit can start together but deploy in a different order.
+    # Exclude the redirect migration that picked the older workspace bundle.
+    for run in sorted(runs, key=lambda r: r["updated_at"], reverse=True):
+        if run["id"] == 50143594716:
+            continue
         if run['name'] not in ['Deploy', 'Publish workspace']:
             continue
         artifacts = json.loads(gh('api', f'repos/{repo}/actions/runs/{run["id"]}/artifacts'))['artifacts']
