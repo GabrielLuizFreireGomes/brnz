@@ -25,14 +25,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: package-lock.json
-      # Site
-      - run: npm ci
-      - run: npm run build
+      - name: Redirect the former public site to brnz.com.br
+        shell: python
+        run: |
+          from pathlib import Path
+          base = "https://brnz.com.br/"
+          paths = ["", "servicos/landing-pages/", "servicos/edicao-de-reels/", "servicos/identidade-visual/",
+                   "projetos/workspace/", "projetos/identidade-brnz/", "workspace-demo/"]
+          for path in paths:
+              folder = Path("dist") / path
+              folder.mkdir(parents=True, exist_ok=True)
+              url = base + path
+              (folder / "index.html").write_text(f"""<!doctype html>
+          <html lang="pt-BR"><meta charset="utf-8">
+          <title>BRNZ</title><link rel="canonical" href="{url}">
+          <meta http-equiv="refresh" content="0;url={url}">
+          <script>location.replace("{url}"+location.search+location.hash)</script>
+          <a href="{url}">Ir para o site da BRNZ</a></html>
+          """, encoding="utf-8")
       - name: Preserve the published workspace
         run: python3 .github/scripts/pages_artifact.py landing
         env:
